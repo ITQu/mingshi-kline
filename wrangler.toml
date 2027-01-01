@@ -1,10 +1,17 @@
-# 主站（静态资源 Worker）部署配置：把 dist/ 作为静态资产发布到名为 mingshi-kline 的 Worker
-# 部署：CLOUDFLARE_API_TOKEN=<令牌> CLOUDFLARE_ACCOUNT_ID=<账户ID> npx wrangler deploy
+# 主站（Worker + 静态资源）部署配置：把 dist/ 作为静态资产发布到名为 mingshi-kline 的 Worker
+# 部署：npx wrangler login（或 CLOUDFLARE_API_TOKEN=<令牌> CLOUDFLARE_ACCOUNT_ID=<账户ID>），再 npx wrangler deploy
 # 线上地址：https://mingshi-kline.<账户子域>.workers.dev
 # 注意：不要把令牌写进本文件；令牌只放环境变量 / GitHub Secrets。
 name = "mingshi-kline"
+main = "site-worker.mjs"
 compatibility_date = "2027-01-01"
 workers_dev = true
+preview_urls = false
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
+# 关闭 Cloudflare 默认的「/privacy.html → 307 /privacy」去后缀重定向；
+# 根路径 "/" 与无后缀路径由 site-worker.mjs 在内部回退到 *.html，
+# 保证站内链接、sitemap、canonical 中的 URL 全部直接返回 200。
+html_handling = "none"
