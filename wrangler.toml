@@ -1,0 +1,10 @@
+# 主站（静态资源 Worker）部署配置：把 dist/ 作为静态资产发布到名为 mingshi-kline 的 Worker
+# 部署：CLOUDFLARE_API_TOKEN=<令牌> CLOUDFLARE_ACCOUNT_ID=<账户ID> npx wrangler deploy
+# 线上地址：https://mingshi-kline.<账户子域>.workers.dev
+# 注意：不要把令牌写进本文件；令牌只放环境变量 / GitHub Secrets。
+name = "mingshi-kline"
+compatibility_date = "2027-01-01"
+workers_dev = true
+
+[assets]
+directory = "./dist"
