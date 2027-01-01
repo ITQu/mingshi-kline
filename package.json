@@ -1,0 +1,48 @@
+{
+  "name": "mingshi-kline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "命势 K-LINE：把一生的起伏，画成一张 K 线。八字排盘 × 人生 K 线 × 经历校准。",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "qa": "node tools/qa.mjs",
+    "fonts": "python tools/build-fonts.py",
+    "dist": "node tools/pack-dist.mjs",
+    "site-url": "node tools/set-site-url.mjs",
+    "copyright": "node tools/copyright-pack.mjs",
+    "copyright:check": "node tools/copyright-check.mjs",
+    "license": "node tools/gen-license.mjs",
+    "treasury": "node tools/treasury.mjs",
+    "eternity:check": "node .workbuddy/eternity/tests/eternity-check.mjs",
+    "eternity:export": "node tools/beacon-export.mjs",
+    "obs": "node tools/obs-daily.mjs",
+    "obs:verify": "node tools/obs-daily.mjs --verify",
+    "beacon:export": "node tools/beacon-export.mjs",
+    "beacon:audit": "node tools/beacon-audit.mjs",
+    "beacon:restore": "node tools/beacon-restore.mjs",
+    "beacon:index": "node tools/beacon-index.mjs --write",
+    "obs:verify-all": "node tools/obs/verify.mjs",
+    "obs:solar": "node tools/obs/solar.mjs",
+    "obs:moon": "node tools/obs/moon.mjs",
+    "obs:mansions": "node tools/obs/mansions.mjs",
+    "obs:planets": "node tools/obs/planets.mjs",
+    "site-fill": "node tools/fill-placeholders.mjs"
+  },
+  "keywords": [
+    "bazi",
+    "kline",
+    "life-ticker",
+    "canvas"
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "lunar-javascript": "^1.8.3"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "axe-core": "^4.14.1"
+  }
+}

@@ -1,0 +1,101 @@
+# 命势 K-LINE · GitHub Pages 部署工作流（方案 B，备选；首选是 Cloudflare Pages，见 docs/DEPLOY-FREE.md）
+#
+# 工作方式：push 到 main（或在 Actions 页手动 workflow_dispatch）→ 只把「上线需要的文件」
+#   复制到 _site → 用官方 Pages 制品上传 → 部署。
+#   之所以不直接上传仓库根目录：仓库里还有 .workbuddy/（测试脚本、截图、报告）、tools/、
+#   docs/、.github/ 和本机的 node_modules/（18 MB 左右），这些不该公开也不该被发布。
+#   这里用 rsync 的白名单式复制把它们全部排除（GitHub 托管 runner 自带 rsync）。
+#
+# 启用前用户要做的两件事（缺一个部署就会失败）：
+#   1. 仓库为 public（GitHub Free 账号只有公开仓库能用 Pages），默认分支叫 main；
+#   2. 仓库 Settings → Pages → Build and deployment → Source 选「GitHub Actions」
+#      （不先选它，configure-pages@v5 会因为 Pages 站点未启用而报错；我们故意不传 enablement: true，
+#        因为用默认 GITHUB_TOKEN 自动开启 Pages 需要额外权限，手动点一次更稳）。
+#
+# 注意：GitHub Pages 不读取仓库根的 _headers，所以本方案下没有 CSP / 缓存头（已从制品里剔除 _headers）。
+#   要安全头就用 Cloudflare Pages；或 GitHub Pages 只当备用镜像。
+#   另外 GitHub Pages 项目站地址是 https://<user>.github.io/<repo>/（子路径）。本站所有资源都是
+#   「相对路径」（assets/css/style.css、assets/js/app.js…，已核对无 / 开头的绝对路径），子路径可直接用；
+#   若把仓库改名为 <user>.github.io 则地址变成根路径 https://<user>.github.io/ ，同样可用。
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 最小权限：读代码 + 写 Pages + 制品上传所需的 OIDC 令牌
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一次部署；不取消进行中的部署（避免半推送状态被上线）
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 组装 _site 并上传制品
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Pages（读取站点信息，失败多半是 Settings → Pages 没选 GitHub Actions）
+        uses: actions/configure-pages@v5
+
+      - name: 组装 _site（只收上线需要的文件）
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.workbuddy/' \
+            --exclude='tools/' \
+            --exclude='node_modules/' \
+            --exclude='supabase/' \
+            --exclude='docs/' \
+            --exclude='dist/' \
+            --exclude='_site/' \
+            --exclude='_headers' \
+            --exclude='CNAME.example' \
+            --exclude='assets/ad-slots.snippet.html' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='*.md' \
+            ./ _site/
+          echo "--- _site 顶层内容 ---"
+          ls -A _site
+          echo "--- 关键文件校验（缺一个就直接失败，不发半成品） ---"
+          test -f _site/index.html
+          test -f _site/assets/css/style.css
+          test -f _site/assets/js/app.js
+          test -f _site/assets/js/engine.js
+          test -f _site/assets/vendor/lunar.js
+          echo "OK: index.html + assets 齐备"
+          echo "--- 若已放好隐私/条款页会一并上线（未放不报错） ---"
+          ls -1 _site/*.html || true
+          echo "--- 排除项自检：以下应为空 ---"
+          ls -d _site/.workbuddy _site/tools _site/node_modules _site/docs _site/.github _site/_headers _site/package.json _site/assets/ad-slots.snippet.html 2>/dev/null || echo "（已全部排除）"
+
+      - name: 上传 Pages 制品
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: 部署到 GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署
+        id: deployment
+        uses: actions/deploy-pages@v4

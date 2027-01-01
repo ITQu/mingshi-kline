@@ -1,0 +1,106 @@
+# 命势 K-LINE · GitHub Pages 部署（备选工作流：复用本地打包脚本 tools/pack-dist.mjs 生成 dist/ 再发布）
+#
+# ⚠️ 与本仓库已有的 .github/workflows/pages.yml（rsync 白名单版）是「二选一」关系：
+#    两者触发条件相同（push main + 手动 workflow_dispatch）、上传的都是 GitHub Pages 制品。
+#    同时启用 = 每次 push 触发两次部署，两个工作流在同一个 concurrency 组（pages）里排队/互相取消，
+#    线上最终是哪一个版本取决于谁后跑完 → 内容不可预期，还可能有一个 run 报 cancelled/失败。
+#    取舍与停用方法见 docs/HOSTING-FREE.md §1（默认建议保留 pages.yml；本文件是备选）。
+#
+# 本工作流与 pages.yml 的差别：
+#   · 打包方式：直接跑 `node tools/pack-dist.mjs`（与本地 `npm run dist`、Cloudflare Pages 构建命令是同一套白名单，
+#     本地看到的就是线上发的）；pages.yml 是用 rsync --exclude 另写一份规则（两份规则要各自维护）。
+#   · 会多跑一次 `npm ci`：pack-dist.mjs 只依赖 Node 内置模块（fs/path/url），这一步并非必需，
+#     加它是为了「与本地 npm run dist 同一环境」；如嫌慢可整步删掉（删掉不影响打包结果）。
+#   · dist/ 里含 _headers：打包脚本按 Cloudflare Pages 需要把它收进来了，但 GitHub Pages 不解析 _headers，
+#     只会把它当普通文件公开下载。所以本工作流在打包后显式删掉 dist/_headers（见「GitHub Pages 适配」一步）。
+#     要 CSP / 自定义缓存头 → 主站用 Cloudflare Pages（见 docs/DEPLOY-FREE.md）。
+#
+# 启用前用户要做的两件事（缺一个部署就会失败）：
+#   1. 仓库为 public、默认分支叫 main（GitHub Free 账号只有公开仓库能用 Pages；以平台官网/控制台为准）；
+#   2. 仓库 Settings → Pages → Build and deployment → Source 选「GitHub Actions」（不先选，
+#      configure-pages@v5 会因为 Pages 站点未启用而报错；本工作流故意不传 enablement: true）。
+#
+# 私有仓库提醒：私有仓库的 Actions 分钟数按月计费/限额（GitHub Free 口径为每月 2000 分钟，以官网为准），
+#   GitHub Pages 本身也不对私有仓库免费开放。这里给两个 job 都设了 timeout-minutes: 10，避免卡死烧分钟。
+# 本站资源全是相对路径（assets/css/style.css 等），所以项目站子路径 https://<user>.github.io/<repo>/ 可直接用。
+# 自定义域名不要在仓库里放 CNAME 文件（pack-dist.mjs 白名单里没有 CNAME，不会被发布）；
+#   用 Actions 部署时请在 Settings → Pages → Custom domain 里设置，详见 docs/HOSTING-FREE.md §2.4。
+
+name: Deploy dist to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 最小权限：读代码 + 写 Pages + 上传制品所需的 OIDC 令牌
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一个 Pages 部署；不取消进行中的部署（避免半成品状态被上线）
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 打包 dist 并上传 Pages 制品
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: npm
+
+      - name: 安装依赖（pack-dist 只用内置模块，可删；保留是为了与本地 npm run dist 环境一致）
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: 配置 Pages（读取站点信息；失败多半是 Settings → Pages 没选 GitHub Actions）
+        uses: actions/configure-pages@v5
+
+      - name: 打包上线目录（与本地 npm run dist 同一脚本、同一白名单）
+        run: node tools/pack-dist.mjs
+
+      - name: GitHub Pages 适配与自检（剔除 _headers、拦住不该上线的文件）
+        run: |
+          set -euo pipefail
+          # GitHub Pages 不读 _headers，留着只会被当普通文件公开下载（pages.yml 也是剔除的）
+          rm -f dist/_headers
+          test -f dist/index.html
+          test -f dist/assets/js/app.js
+          test -f dist/assets/css/style.css
+          test -f dist/assets/js/engine.js
+          test -f dist/assets/vendor/lunar.js
+          test -f dist/licenses.html
+          echo "--- dist 顶层内容 ---"
+          ls -A dist
+          echo "--- 内部文件自检：以下任一项存在就直接失败，不发半成品 ---"
+          for p in dist/tools dist/.workbuddy dist/node_modules dist/docs dist/.github dist/supabase dist/package.json dist/package-lock.json dist/_headers dist/CNAME.example dist/assets/ad-slots.snippet.html; do
+            if [ -e "$p" ]; then echo "::error::上线目录混入了不该公开的路径: $p"; exit 1; fi
+          done
+          echo "OK: dist 只含上线需要的文件"
+
+      - name: 上传 Pages 制品
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: 部署到 GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署
+        id: deployment
+        uses: actions/deploy-pages@v4

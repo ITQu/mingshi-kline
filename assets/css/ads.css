@@ -1,0 +1,320 @@
+/* ==========================================================================
+   命势 K-LINE · ads.css —— 广告位容器样式（由 assets/js/ads.js 驱动）
+   --------------------------------------------------------------------------
+   职责
+     01 .ad-slot 基础盒：暗色金调虚线框、圆角 12、contain:layout、按断点预留
+        min-height（桌面 120px / ≤640 100px）防止广告加载时布局抖动（CLS）。
+     02 位置适配：landing-mid（落地页 #method 与 #lexicon 之间，与 .section 对齐）
+                  dash-verdict（仪表盘 #verdictCard 与 #journalCard 之间，.dash-rest
+                  的直接子元素，自动继承 gap:22px）。
+     03 可选 330×250 矩形：容器加 data-ad-size="rect"（默认流体横幅，见 docs/ADS.md）。
+     04 状态：placeholder（占位「广告位 · 预留」）/ loading / filled / is-empty（收起）。
+     05 子元素：.ad-ph 占位文字、[data-ad-tag] 左上「广告」小标、AdSense ins、
+        自售位 .ad-custom / .ad-html。
+     06 打印隐藏、prefers-reduced-motion 无动效。
+   --------------------------------------------------------------------------
+   约束
+     · 本文件只作用于 .ad-slot 及其内部，不触碰任何其它选择器；
+       除本文件外不修改 style.css。
+     · 全站变量缺失时给出回退值：--gold / --dim（style.css 中的实际小字色；
+       任务书写的 --ink-dim 在 style.css 里被引用但未定义，故按
+       var(--ink-dim, var(--dim, #9a9c90)) 逐级回退）。
+     · 广告位内不出现「点击广告」等诱导文案或伪造按钮（见 docs/ADS.md）。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   01 基础盒
+   -------------------------------------------------------------------------- */
+.ad-slot {
+  /* 本地令牌：优先复用全站变量，缺失时回退到 style.css 的实际取值 */
+  --ad-gold: var(--gold, #d3ad6e);
+  --ad-gold-2: var(--gold-2, #f1d59d);
+  --ad-ink-dim: var(--ink-dim, var(--dim, #9a9c90));
+  --ad-muted: var(--muted, #a6a497);
+  --ad-paper: var(--paper, #f1e8d4);
+  --ad-line-soft: var(--line, rgba(238, 226, 201, .10));
+  --ad-line: rgba(211, 173, 110, .22);
+  --ad-radius: 12px;
+  --ad-h: 120px; /* 预留高度（防 CLS） */
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ad-h);
+  margin: 0;
+  overflow: hidden;
+  contain: layout;
+  isolation: isolate;
+  border: 1px dashed var(--ad-line);
+  border-radius: var(--ad-radius);
+  background: rgba(255, 255, 255, .02);
+  color: var(--ad-ink-dim);
+  font-family: var(--font-sans, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ad-slot,
+.ad-slot *,
+.ad-slot *::before,
+.ad-slot *::after { box-sizing: border-box; }
+
+/* --------------------------------------------------------------------------
+   02 位置适配
+   -------------------------------------------------------------------------- */
+/* 落地页中段：与 .section 的水平内边距对齐；负 margin 吃掉相邻两个 section
+   各自 padding 的一部分，避免在 #method 与 #lexicon 之间多出一整段空白。 */
+.ad-slot[data-ad-slot="landing-mid"] {
+  width: calc(100% - 2 * var(--pad-x, 24px));
+  max-width: calc(var(--maxw, 1480px) - 2 * var(--pad-x, 24px));
+  margin: calc(-1 * clamp(26px, 2.6vw, 44px)) auto;
+}
+
+/* 仪表盘（#verdictCard 与 #journalCard 之间）：父级 .dash-rest 是 flex 列、
+   gap:22px，容器作为直接子元素自动获得上下 22px 间距，无需再设 margin。 */
+.ad-slot[data-ad-slot="dash-verdict"] { margin: 0; }
+
+/* --------------------------------------------------------------------------
+   03 可选 330×250 矩形（默认不用；容器加 data-ad-size="rect" 即启用）
+   放在位置规则之后，覆盖宽度/最大宽度；因只改左右 margin，垂直负 margin 保留。
+   -------------------------------------------------------------------------- */
+.ad-slot[data-ad-size="rect"] {
+  --ad-h: 250px;
+  width: min(330px, 100%);
+  max-width: 330px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* --------------------------------------------------------------------------
+   04 状态
+   -------------------------------------------------------------------------- */
+/* placeholder：虚线框 + 居中文字（默认态；.ad-ph 由 ads.js 注入） */
+.ad-slot[data-ad-state="placeholder"] {
+  background: rgba(255, 255, 255, .02);
+}
+
+/* 占位文字：11px、低对比、字距 .08em、不可点（aria-hidden，容器已有 aria-label） */
+.ad-slot .ad-ph {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: .08em;
+  color: var(--ad-ink-dim);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+/* 无 JS / ads.js 尚未执行时的纯 CSS 兜底占位（插入 .ad-ph 后 :empty 不再匹配） */
+.ad-slot:empty::before {
+  content: "广告位 · 预留";
+  display: inline-block;
+  padding: 0 12px;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: .08em;
+  color: var(--ad-ink-dim);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* loading / filled：实线淡边，去掉「预留」的虚线感；min-height 仍生效防 CLS */
+.ad-slot[data-ad-state="loading"],
+.ad-slot[data-ad-state="filled"] {
+  border-style: solid;
+  border-color: var(--ad-line-soft);
+  background: rgba(255, 255, 255, .015);
+}
+
+/* 加载失败：收起为 0 高（可由 window.MINGSHI_ADS.collapseOnFail = false 关闭，
+   关闭后 ads.js 会回到 placeholder 状态而不是加 .is-empty） */
+.ad-slot.is-empty {
+  width: auto !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0;
+  background: none !important;
+  font-size: 0;
+  line-height: 0;
+}
+.ad-slot.is-empty > * { display: none !important; }
+.ad-slot.is-empty::before { content: none !important; }
+
+/* --------------------------------------------------------------------------
+   05 子元素
+   -------------------------------------------------------------------------- */
+/* 「广告」小标：贴左上，9px，半透明，不拦截点击、不进无障碍树（aria-hidden） */
+.ad-slot [data-ad-tag] {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  z-index: 3;
+  display: inline-block;
+  padding: 1px 5px 2px;
+  border-radius: 4px;
+  background: rgba(9, 12, 11, .62);
+  font-family: var(--font-sans, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: .14em;
+  color: var(--ad-ink-dim);
+  white-space: nowrap;
+  opacity: .78;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+/* 占位状态下不显示「广告」小标（文字已说明是广告位） */
+.ad-slot[data-ad-state="placeholder"] [data-ad-tag] { display: none; }
+
+/* AdSense <ins class="adsbygoogle">：占满容器宽度；高度由 Google 脚本决定，
+   min-height 预留 120/100px，广告更高时容器随之撑开 */
+.ad-slot .adsbygoogle {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* 自售 / 赞助位（provider:'custom'） */
+.ad-slot .ad-custom {
+  display: flex;
+  align-self: stretch;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+.ad-slot .ad-custom-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ad-h);
+  padding: 12px 16px 12px 14px;
+  color: var(--ad-paper);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.ad-slot .ad-custom-link:focus-visible {
+  outline: 2px solid var(--ad-gold);
+  outline-offset: -3px;
+  border-radius: var(--ad-radius);
+}
+.ad-slot .ad-custom-img {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 38%;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--ad-line-soft);
+  background: rgba(255, 255, 255, .03);
+}
+.ad-slot .ad-custom-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.ad-slot .ad-custom-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .01em;
+  color: var(--ad-paper);
+  overflow-wrap: anywhere;
+}
+.ad-slot .ad-custom-link:hover .ad-custom-title,
+.ad-slot .ad-custom-link:focus-visible .ad-custom-title { color: var(--ad-gold-2); }
+.ad-slot .ad-custom-text {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ad-muted);
+  overflow-wrap: anywhere;
+}
+.ad-slot .ad-custom-cta {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: .06em;
+  color: var(--ad-gold);
+}
+
+/* 自售位：纯 HTML 片段（data-ad-html，已经 ads.js 白名单清洗） */
+.ad-slot .ad-html {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ad-paper);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ad-slot .ad-html a { color: var(--ad-gold-2); text-underline-offset: 3px; }
+.ad-slot .ad-html img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+.ad-slot .ad-html p { margin: 0 0 6px; }
+.ad-slot .ad-html p:last-child { margin-bottom: 0; }
+
+/* --------------------------------------------------------------------------
+   06 响应式（≤640：预留 100px；矩形 200px；自售位收紧）
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .ad-slot { --ad-h: 100px; }
+  .ad-slot[data-ad-size="rect"] { --ad-h: 200px; }
+  .ad-slot[data-ad-slot="landing-mid"] { margin-top: -22px; margin-bottom: -22px; }
+  .ad-slot .ad-custom-link { gap: 10px; padding: 10px 12px 10px 10px; }
+  .ad-slot .ad-custom-img { height: 68px; max-width: 32%; }
+  .ad-slot .ad-custom-title { font-size: 13px; }
+  .ad-slot .ad-custom-text { font-size: 11.5px; line-height: 1.55; }
+  .ad-slot .ad-html { padding: 12px; font-size: 12.5px; }
+}
+
+@media (max-width: 380px) {
+  .ad-slot .ad-custom-img { max-width: 28%; height: 60px; }
+}
+
+/* --------------------------------------------------------------------------
+   07 打印：不打印广告位
+   -------------------------------------------------------------------------- */
+@media print {
+  .ad-slot { display: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   08 减弱动效：广告位自身无动效（占位/加载/填充均不做动画），此处仅兜底
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ad-slot,
+  .ad-slot *,
+  .ad-slot *::before,
+  .ad-slot *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

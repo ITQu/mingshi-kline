@@ -1,0 +1,255 @@
+# 命势 K-LINE · 灯塔值守工作流（beacon）
+#
+# 一句话：用户的电脑关机后，由 GitHub Actions 的定时器每天替这个项目「值一次班」——
+#   版权/合规自查 → 端到端回归（尽力而为）→ 版权登记材料预生成 → 掌柜账本日报
+#   →（仅当配置了模型 key）值班大脑 panshi → 把结果写成日报提交回仓库（当作记忆）。
+#
+# 这不是「项目自己活着」：它依赖 GitHub 的定时器、GitHub 的免费 runner、以及仓库里的脚本。
+# 需要模型的部分只在用户自己提供了 LLM_API_KEY 时才启用；没有 key 就只跑零模型消耗的规则脚本。
+#
+# ── 前置条件（缺了只会少跑某一步，不会让仓库或站点出问题）─────────────────────────────
+#   1. 仓库为 public：GitHub Free 对公开仓库的 Actions 分钟数不计费。
+#      若仓库为 private：每月 2000 分钟免费额度；本工作流单次约 1–3 分钟，每日 1 次 ≈ 30–90 分钟/月，
+#      仍在额度内。若同时还开着 Pages 部署等其它 workflow，建议把下面的 cron 改成每周一次：
+#        cron: '30 1 * * 1'      # 每周一 01:30 UTC（北京时间 09:30）
+#      或每三天一次：
+#        cron: '30 1 */3 * *'
+#   2. 想在云端调用模型：仓库 Settings → Secrets and variables → Actions → New repository secret
+#        LLM_API_KEY   必填，模型服务商的 API Key（只在 runner 步骤注入）
+#        LLM_BASE_URL  选填，OpenAI 兼容接口地址（不填由 tools/agent-runner.mjs 用默认值）
+#        LLM_MODEL     选填，模型名（不填由 tools/agent-runner.mjs 用默认值）
+#      注意：GitHub 的 secret 没有任何「免费额度」，用的是用户自己在该服务商账户里的余额；
+#      WorkBuddy 积分不能转到这里，详见 .workbuddy/eternity/BRIEF.md §0。
+#   3. 仓库 Settings → Actions → General → Workflow permissions 保持默认（read and write 或
+#      read + 本文件声明的 permissions: contents: write 均可）。若开了分支保护禁止直接 push main，
+#      最后一步提交日报会失败（见报告里的排查表）。
+#
+# ── 时区 ──────────────────────────────────────────────────────────────────────────
+#   GitHub cron 一律按 UTC 计算：'30 1 * * *' = 每天 01:30 UTC = 北京时间 09:30。
+#   定时任务在整点/半点高峰期可能延迟几分钟到十几分钟（GitHub 官方已知行为），不算故障。
+#   手动触发：仓库 Actions 页 → 左侧「灯塔值守 · Beacon」→ Run workflow（选 main 分支）。
+#
+# ── 权限与边界 ────────────────────────────────────────────────────────────────────
+#   只需要 contents: write，唯一用途是把日报 commit 回仓库。不碰 Pages、不碰 deployments，
+#   因此与 pages.yml / deploy-pages.yml 互不冲突；本工作流也不由 push 触发，不会自己循环调用自己。
+#   日报写在 .workbuddy/ 下，而 .gitignore 里整目录忽略了 .workbuddy/，所以提交时用
+#   `git add -f` 只强制加入三个白名单目录：.workbuddy/eternity/state、.workbuddy/ops/reports、.workbuddy/obs。
+#   不会把 .workbuddy/media/keys 等私钥目录带进仓库（报告里给了 .gitignore 的长期补丁建议）。
+#
+#   qa 步骤为什么是 continue-on-error：tools/qa.mjs 第 45 行把 executablePath 写死为
+#   'C:/Program Files/Google/Chrome/Application/chrome.exe'（Windows 路径），且项目用的是
+#   playwright-core（不带浏览器下载器，`npx playwright install` 用不了）。所以 ubuntu runner 上
+#   该步骤必然在启动浏览器时失败。这里保留它是为了「一旦 qa.mjs 修好跨平台路径就自动生效」，
+#   失败不会阻断后面的账本日报与日报提交；失败详情照样写进日报。不要为此在 CI 里额外装浏览器。
+
+name: 灯塔值守 · Beacon
+
+on:
+  schedule:
+    # 每天 01:30 UTC（北京时间 09:30）。私有仓库想降频就改成 '30 1 * * 1'（每周一）。
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+
+# 最小权限：读代码 + 写仓库（仅用于提交日报）
+permissions:
+  contents: write
+
+# 同一时间只跑一次值守；不取消进行中的那次（避免半截日报被提交）
+concurrency:
+  group: beacon
+  cancel-in-progress: false
+
+jobs:
+  beacon:
+    name: beacon（每日值守）
+    runs-on: ubuntu-latest
+    # 整体上限 20 分钟：npm ci + 4 个规则脚本 + 最多 1 次模型调用，正常 1–3 分钟。
+    timeout-minutes: 20
+
+    # 模型相关变量放 job 级 env：步骤的 if 不能直接读 secrets.*，只能读 env。
+    # 没有配置这些 secret 时，它们的值是空字符串，runner 步骤会被 if 跳过。
+    env:
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 准备 Node 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          # 仓库有 package-lock.json，可用 npm 缓存
+          cache: npm
+
+      - name: 安装依赖
+        # 用 npm ci 严格按 package-lock.json 装，保证与本地一致。
+        # playwright-core 不会下载浏览器（它不带安装器），所以这步只装 JS 依赖，很快。
+        run: npm ci --no-audit --no-fund
+
+      - name: 版权与合规自查（阻断项）
+        # 退出码 0 = 全部通过，1 = 有必须修复项。它是本工作流里唯一的「硬检查」：
+        # 失败会让本次运行标红（通知维护者），但后面的账本日报、日报提交仍会继续执行。
+        id: cc
+        run: |
+          mkdir -p "$RUNNER_TEMP/beacon-logs"
+          node tools/copyright-check.mjs 2>&1 | tee "$RUNNER_TEMP/beacon-logs/cc.log"
+
+      - name: 端到端回归 qa（尽力而为，不阻断）
+        # 见文件头注释：qa.mjs 的 Chrome 路径写死在 Windows 上，ubuntu runner 上预期失败。
+        id: qa
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          # GitHub 托管 ubuntu runner 自带 Google Chrome（/usr/bin/google-chrome），不需要额外安装。
+          # qa.mjs 目前不读这个变量（写死了 Windows 路径）；预先传好，等 qa.mjs 按报告里的补丁改完即生效。
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          mkdir -p "$RUNNER_TEMP/beacon-logs"
+          node tools/qa.mjs 2>&1 | tee "$RUNNER_TEMP/beacon-logs/qa.log"
+
+      - name: 版权登记材料预生成（尽力而为，不阻断）
+        # 产物输出到 gitignore 的 copyright/，只做「材料能否正常生成」的探测，不回写仓库。
+        id: cp
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          mkdir -p "$RUNNER_TEMP/beacon-logs"
+          node tools/copyright-pack.mjs 2>&1 | tee "$RUNNER_TEMP/beacon-logs/cp.log"
+
+      - name: 掌柜账本日报（只读，不改账本）
+        id: treasury
+        run: |
+          mkdir -p "$RUNNER_TEMP/beacon-logs"
+          node tools/treasury.mjs --report 2>&1 | tee "$RUNNER_TEMP/beacon-logs/treasury.log"
+
+      - name: 司天观测（每日天象，纯脚本，零模型消耗）
+        # 观测员「司天」：太阳黄经/均时差/节气/月相/二十八宿/五星/干支 → 写 .workbuddy/obs/，只出记录与对表提示，不改口径。
+        id: obs
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          mkdir -p "$RUNNER_TEMP/beacon-logs"
+          if [ -f tools/obs-daily.mjs ]; then
+            node tools/obs-daily.mjs --write --json 2>&1 | tee "$RUNNER_TEMP/beacon-logs/obs.log"
+            node tools/obs-daily.mjs --verify 2>&1 | tee -a "$RUNNER_TEMP/beacon-logs/obs.log" || true
+          else
+            echo "skipped:no-obs（tools/obs-daily.mjs 不存在）" | tee "$RUNNER_TEMP/beacon-logs/obs.log"
+          fi
+
+      - name: 值班大脑 panshi（仅当配置了 LLM_API_KEY）
+        # 没有 key：if 为假，整步跳过（不会消耗任何模型额度）。
+        # 有 key 但 tools/agent-runner.mjs 未合并：脚本内判存在后写 skipped:no-runner，退出码 0。
+        # runner 自身约定：无 key / 网络失败 / 超时 / 4xx 都只写 skipped/error 文件，退出码 0。
+        id: runner
+        if: ${{ env.LLM_API_KEY != '' }}
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          mkdir -p "$RUNNER_TEMP/beacon-logs"
+          if [ ! -f tools/agent-runner.mjs ]; then
+            echo "skipped:no-runner（tools/agent-runner.mjs 不存在，可能尚未合并）"
+            exit 0
+          fi
+          node tools/agent-runner.mjs --role panshi 2>&1 | tee "$RUNNER_TEMP/beacon-logs/runner.log"
+
+      - name: 生成灯塔日报
+        # if: always() —— 前面任何一步失败（包括 npm ci）都要留下日报，这才是「值守记录」。
+        id: report
+        if: always()
+        env:
+          OUTCOME_CC: ${{ steps.cc.outcome }}
+          OUTCOME_QA: ${{ steps.qa.outcome }}
+          OUTCOME_CP: ${{ steps.cp.outcome }}
+          OUTCOME_TREASURY: ${{ steps.treasury.outcome }}
+          OUTCOME_OBS: ${{ steps.obs.outcome }}
+          OUTCOME_RUNNER: ${{ steps.runner.outcome }}
+          EVENT_NAME: ${{ github.event_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          mkdir -p .workbuddy/ops/reports .workbuddy/eternity/state
+          LOG="$RUNNER_TEMP/beacon-logs"
+          DAY="$(date -u +%Y-%m-%d)"
+          REPORT=".workbuddy/ops/reports/beacon-${DAY}.md"
+          {
+            printf '# 灯塔日报（beacon）· %s\n\n' "$DAY"
+            printf -- '- 生成时间（UTC）：%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            printf -- '- 触发方式：%s\n' "${EVENT_NAME:-unknown}"
+            printf -- '- 代码版本：%s\n' "${COMMIT_SHA:-unknown}"
+            printf -- '- 运行记录：%s\n' "${RUN_URL:-unknown}"
+            if [ -n "${LLM_API_KEY:-}" ]; then
+              printf -- '- 模型通道：已配置 LLM_API_KEY（模型 %s，地址 %s）\n' "${LLM_MODEL:-默认}" "${LLM_BASE_URL:-默认}"
+            else
+              printf -- '- 模型通道：未配置 LLM_API_KEY → 本次为纯脚本值守（零模型消耗）\n'
+            fi
+            printf '\n## 步骤结果\n\n'
+            printf '| 步骤 | 结果 | 说明 |\n|---|---|---|\n'
+            printf '| copyright-check（版权与合规自查） | %s | 阻断项；失败会让本次运行标红 |\n' "${OUTCOME_CC:-unknown}"
+            printf '| qa（端到端回归） | %s | 不阻断；ubuntu runner 上没有 Windows Chrome 路径，failure 属预期 |\n' "${OUTCOME_QA:-unknown}"
+            printf '| copyright-pack（版权材料预生成） | %s | 不阻断；产物在 gitignore 的 copyright/，不进仓库 |\n' "${OUTCOME_CP:-unknown}"
+            printf '| treasury --report（账本日报） | %s | 只读，不改账本 |\n' "${OUTCOME_TREASURY:-unknown}"
+            printf '| 司天 obs-daily --write（每日天象） | %s | 纯脚本；写 .workbuddy/obs/，不改口径 |\n' "${OUTCOME_OBS:-unknown}"
+            printf '| agent-runner --role panshi | %s | 需 LLM_API_KEY；否则 skipped |\n' "${OUTCOME_RUNNER:-unknown}"
+            printf '\n## 版权与合规自查（末尾 25 行）\n\n```text\n'
+            tail -n 25 "$LOG/cc.log" 2>/dev/null || echo "（无日志：npm ci 或更早的步骤可能已失败）"
+            printf '```\n\n## 端到端回归 qa（末尾 8 行）\n\n```text\n'
+            tail -n 8 "$LOG/qa.log" 2>/dev/null || echo "（无日志）"
+            printf '```\n\n## 版权材料预生成（末尾 6 行）\n\n```text\n'
+            tail -n 6 "$LOG/cp.log" 2>/dev/null || echo "（无日志）"
+            printf '```\n\n## 掌柜账本（treasury --report）\n\n```text\n'
+            tail -n 20 "$LOG/treasury.log" 2>/dev/null || echo "（无日志）"
+            printf '```\n\n## 司天观测（obs-daily，末尾 24 行）\n\n```text\n'
+            tail -n 24 "$LOG/obs.log" 2>/dev/null || echo "（无日志）"
+            printf '```\n\n## 值班大脑（panshi）\n\n'
+            # runner 实际产出为 report-panshi-<YYYY-MM-DD>.md（兼容旧的 report-panshi.md）
+            PANS="$(ls -t .workbuddy/eternity/state/report-panshi*.md 2>/dev/null | head -n 1 || true)"
+            if [ -n "$PANS" ] && [ -s "$PANS" ]; then
+              printf '全文见仓库 `%s`（随本次提交入库）。前 40 行：\n\n```markdown\n' "$PANS"
+              head -n 40 "$PANS" 2>/dev/null || true
+              printf '\n```\n'
+            elif [ -z "${LLM_API_KEY:-}" ]; then
+              printf '未配置 `LLM_API_KEY`，已跳过（skipped:no-key）。规则脚本部分照常完成。\n'
+            elif [ ! -f tools/agent-runner.mjs ]; then
+              printf '`tools/agent-runner.mjs` 不存在（可能尚未合并），已跳过（skipped:no-runner）。\n'
+            else
+              printf 'runner 已执行但没有产出 `.workbuddy/eternity/state/report-panshi-*.md`。常见原因：模型地址/模型名/额度/网络。见上方运行记录里的 runner 日志，并按需调整 Secrets。\n'
+            fi
+            printf '\n---\n\n> 本文件由 `.github/workflows/beacon.yml` 自动生成；同一天重复运行会覆盖为最新一次快照。\n'
+          } > "$REPORT"
+          echo "report=$REPORT" >> "$GITHUB_OUTPUT"
+          echo "日报已写入：$REPORT"
+
+      - name: 提交日报回仓库（无变化则直接退出）
+        # if: always() —— 前面的检查失败也要把「失败这件事」记进仓库，这是唯一能跨天留下的记忆。
+        if: always()
+        run: |
+          set -uo pipefail
+          git config user.name "beacon-bot"
+          git config user.email "beacon-bot@users.noreply.github.com"
+          DAY="$(date -u +%Y-%m-%d)"
+          BRANCH="${GITHUB_REF_NAME:-main}"
+
+          # 只强制加入三个白名单目录（state / reports / obs）：.gitignore 把整个 .workbuddy/ 忽略了，不加 -f 会「无变化」。
+          # 必须逐个判断存在再 add：`git add -f 路径A 路径B` 只要有一个路径不存在就整条失败、什么都不加
+          # （已干跑复现过）。这两个目录是白名单，.workbuddy/media/keys 之类的私钥目录永远不在其中。
+          for d in .workbuddy/eternity/state .workbuddy/ops/reports .workbuddy/obs; do
+            if [ -e "$d" ]; then
+              git add -f -- "$d" || echo "::warning::git add 失败：$d"
+            fi
+          done
+
+          if git diff --cached --quiet; then
+            echo "::notice::报告与状态无变化，跳过提交与推送"
+            exit 0
+          fi
+
+          # [skip ci]：这次提交只含报告与状态，不需要因此重复触发 Pages 部署（省私有仓库分钟数）。
+          git commit -m "chore(beacon): 灯塔日报 ${DAY} [skip ci]" -m "由 .github/workflows/beacon.yml 自动生成；仅含 .workbuddy/ 下的日报与值班状态。"
+
+          # 先 rebase 再推，避免与人类或其它 bot 的新提交打架
+          git pull --rebase --autostash origin "$BRANCH" || echo "::warning::pull --rebase 失败（可能有冲突），继续尝试推送"
+          git push origin "HEAD:${BRANCH}"

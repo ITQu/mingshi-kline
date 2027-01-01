@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0e0d">
+  <meta name="description" content="命势 K-LINE 隐私说明：默认所有命盘与校准记录只保存在你的浏览器本地，不上传；只有在站长配置且你同意后，才会启用第三方广告、匿名访问统计，或由你主动开启可选云同步。">
+  <title>隐私说明 · 命势 K-LINE</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <!-- 本页为自包含独立页：不加载任何外部字体、样式或脚本资源（仅 consent.js 为本站本地文件）。 -->
+  <style>
+    /* ======================================================================
+       命势 K-LINE · 法律页公共样式（privacy.html / terms.html 内联共用，系统字体栈）
+       ====================================================================== */
+    :root {
+      --bg: #090c0b;
+      --bg-2: #0d1210;
+      --panel: #121816;
+      --paper: #f1e8d4;
+      --paper-2: #fbf4e4;
+      --muted: #a6a497;
+      --line: rgba(238, 226, 201, .10);
+      --line-2: rgba(238, 226, 201, .20);
+      --gold: #d3ad6e;
+      --gold-2: #f1d59d;
+      --seal: #e9523f;
+      --serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --r: 18px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      height: 100%;
+      color-scheme: dark;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+    body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--paper);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.85;
+      font-weight: 400;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      background:
+        radial-gradient(1100px 700px at 88% -6%, rgba(211, 173, 110, .08), transparent 62%),
+        radial-gradient(900px 700px at -10% 12%, rgba(52, 96, 76, .14), transparent 60%),
+        var(--bg);
+    }
+    @supports (overflow-x: clip) { body { overflow-x: clip; } }
+    h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    a {
+      color: var(--gold-2);
+      text-decoration: underline;
+      text-decoration-color: rgba(211, 173, 110, .45);
+      text-decoration-thickness: 1px;
+      text-underline-offset: .2em;
+    }
+    a:hover { color: #fff3d6; text-decoration-color: var(--gold-2); }
+    :focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; border-radius: 4px; }
+    ::selection { background: rgba(211, 173, 110, .35); color: #fff8e8; }
+
+    .skip {
+      position: absolute; left: -9999px; top: 0; z-index: 50;
+      padding: 10px 18px; border-radius: 0 0 10px 0;
+      background: var(--gold-2); color: #17100a; font-weight: 600; text-decoration: none;
+    }
+    .skip:focus { left: 0; }
+
+    /* 顶栏 */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9, 12, 11, .84);
+      -webkit-backdrop-filter: blur(16px) saturate(1.25);
+      backdrop-filter: blur(16px) saturate(1.25);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-in {
+      max-width: 900px; margin: 0 auto;
+      padding: 12px clamp(16px, 4vw, 32px);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--paper); min-width: 0; }
+    .seal {
+      flex: 0 0 auto; width: 30px; height: 30px; border-radius: 8px;
+      background: var(--seal); color: #fff5e6;
+      font-family: var(--serif); font-weight: 700; font-size: 17px; line-height: 1;
+      display: grid; place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 6px 14px -6px rgba(233, 82, 63, .7);
+    }
+    .brand-t { display: inline-flex; align-items: baseline; gap: 7px; font-family: var(--serif); line-height: 1; white-space: nowrap; }
+    .brand-t b { font-size: 19px; font-weight: 700; letter-spacing: .12em; color: var(--paper-2); }
+    .brand-t i { font-style: normal; font-family: var(--mono); font-size: 10.5px; letter-spacing: .22em; color: var(--gold); }
+    .back {
+      display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+      padding: 7px 14px; border: 1px solid var(--line-2); border-radius: 999px;
+      font-size: 13.5px; line-height: 1.5; color: var(--paper); text-decoration: none; white-space: nowrap;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .back:hover { color: var(--gold-2); border-color: rgba(211, 173, 110, .6); background: rgba(211, 173, 110, .08); }
+
+    /* 正文容器 */
+    .wrap { max-width: 900px; margin: 0 auto; padding: clamp(30px, 5vw, 56px) clamp(16px, 4vw, 32px) 64px; }
+    .kicker { font-family: var(--mono); font-size: 11.5px; letter-spacing: .22em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+    h1 {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(32px, 5.4vw, 46px); line-height: 1.22; letter-spacing: .03em;
+      color: var(--paper-2); margin-bottom: 14px;
+    }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; line-height: 1.7; color: var(--muted); margin-bottom: 22px; }
+    .meta span { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lead { font-size: 16px; line-height: 1.95; color: var(--paper); max-width: 44em; margin-bottom: 14px; }
+    .lead:last-of-type { margin-bottom: 24px; }
+
+    code.k, code.ph {
+      font-family: var(--mono); font-size: .86em; line-height: 1.5;
+      color: var(--gold-2); background: rgba(211, 173, 110, .1);
+      border: 1px solid rgba(211, 173, 110, .22); border-radius: 6px;
+      padding: 1px 6px; word-break: break-word; overflow-wrap: anywhere;
+    }
+    code.ph { border-style: dashed; border-color: rgba(241, 213, 157, .6); background: rgba(241, 213, 157, .08); white-space: nowrap; }
+
+    /* 要点速览 */
+    .tldr {
+      position: relative; margin: 0 0 22px; padding: 18px 20px 18px 22px;
+      border: 1px solid rgba(211, 173, 110, .28); border-radius: var(--r);
+      background: linear-gradient(135deg, rgba(211, 173, 110, .1), rgba(211, 173, 110, .03) 55%, rgba(18, 24, 22, .6));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+    }
+    .tldr-h { display: block; font-family: var(--serif); font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--gold-2); margin-bottom: 8px; }
+    .tldr li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.85; color: #ece4d2; }
+    .tldr li + li { margin-top: 5px; }
+    .tldr li::before { content: ""; position: absolute; left: 2px; top: .74em; width: 6px; height: 6px; border-radius: 1.5px; background: var(--gold); transform: rotate(45deg); }
+    .tldr li b { color: var(--paper-2); font-weight: 600; }
+
+    /* 目录 */
+    .toc { margin: 0 0 26px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); background: rgba(18, 24, 22, .6); }
+    .toc-h { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: var(--gold); margin-bottom: 8px; }
+    .toc ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 20px; counter-reset: toc; }
+    .toc li { counter-increment: toc; min-width: 0; }
+    .toc a { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; font-size: 13.5px; line-height: 1.6; color: #dcd5c2; text-decoration: none; }
+    .toc a:hover { color: var(--gold-2); }
+    .toc a::before { content: counter(toc, decimal-leading-zero); font-family: var(--mono); font-size: 10.5px; color: var(--gold); flex: 0 0 auto; letter-spacing: .05em; }
+
+    /* 章节卡片 */
+    .card {
+      position: relative; margin: 0 0 18px;
+      padding: clamp(20px, 3.2vw, 30px) clamp(18px, 3.2vw, 30px);
+      border: 1px solid var(--line); border-radius: var(--r);
+      background: linear-gradient(180deg, #131a18 0%, #0f1513 100%);
+      box-shadow: 0 30px 60px -50px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .04);
+      scroll-margin-top: 76px;
+    }
+    .card h2 {
+      display: flex; align-items: baseline; gap: 12px;
+      font-family: var(--serif); font-weight: 700; font-size: clamp(20px, 2.6vw, 24px);
+      line-height: 1.4; letter-spacing: .04em; color: var(--paper-2);
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+    }
+    .card h2 .n { font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .12em; color: var(--gold); flex: 0 0 auto; transform: translateY(-2px); }
+    .card h3 { position: relative; font-family: var(--sans); font-size: 15.5px; font-weight: 600; line-height: 1.6; letter-spacing: .02em; color: var(--paper-2); margin: 22px 0 8px; padding-left: 12px; }
+    .card h2 + h3 { margin-top: 2px; }
+    .card h3::before { content: ""; position: absolute; left: 0; top: .42em; bottom: .42em; width: 3px; border-radius: 2px; background: linear-gradient(180deg, var(--gold-2), var(--gold)); }
+    .card h4 { margin: 16px 0 4px; font-size: 14.5px; font-weight: 600; line-height: 1.7; color: var(--paper); }
+    .card p { font-size: 14.5px; line-height: 1.95; color: #e6dfcc; margin: 10px 0; }
+    .card p:first-of-type, .card h2 + p, .card h3 + p { margin-top: 0; }
+    .card strong { color: var(--paper-2); font-weight: 600; }
+    .card p.soft { font-size: 13px; line-height: 1.85; color: var(--muted); }
+
+    /* 列表 */
+    .list { margin: 10px 0 4px; }
+    .list > li { position: relative; padding-left: 20px; font-size: 14.5px; line-height: 1.9; color: #e6dfcc; }
+    .list > li + li { margin-top: 7px; }
+    .list > li::before { content: ""; position: absolute; left: 3px; top: .8em; width: 5px; height: 5px; border-radius: 1.5px; background: var(--gold); transform: rotate(45deg); opacity: .9; }
+    .list > li > strong:first-child { color: var(--paper-2); }
+    .list ul, .list ol { margin: 6px 0 0; }
+    .list ul > li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.85; color: #d9d2bf; }
+    .list ul > li + li { margin-top: 4px; }
+    .list ul > li::before { content: "–"; position: absolute; left: 0; top: 0; color: var(--gold); opacity: .8; }
+    .list ol { counter-reset: sub; }
+    .list ol > li { position: relative; padding-left: 22px; font-size: 14px; line-height: 1.85; color: #d9d2bf; counter-increment: sub; }
+    .list ol > li + li { margin-top: 4px; }
+    .list ol > li::before { content: counter(sub) "."; position: absolute; left: 0; top: 0; color: var(--gold); font-family: var(--mono); font-size: 12px; }
+
+    /* 表格：桌面为标准表格；≤640px 时 2 列表格改为上下堆叠卡片，3 列表格按行堆叠并显示列标签（见文末媒体查询） */
+    .tw { margin: 12px 0 6px; border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; background: rgba(9, 13, 11, .45); }
+    .tw:focus-visible { outline-offset: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.8; text-align: left; }
+    table.t3 { min-width: 640px; }
+    table.t2 { min-width: 540px; }
+    thead th { font-weight: 600; font-size: 12.5px; letter-spacing: .06em; color: var(--gold-2); white-space: nowrap; background: rgba(211, 173, 110, .08); padding: 10px 14px; border-bottom: 1px solid rgba(211, 173, 110, .28); text-align: left; }
+    tbody td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: #e3dcc9; }
+    tbody th { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 600; color: var(--paper-2); white-space: nowrap; width: 1%; font-size: 13.5px; }
+    tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+    td code.k { white-space: nowrap; }
+
+    /* 提示块 */
+    .note { margin: 14px 0 0; padding: 12px 16px; border-left: 3px solid var(--gold); border-radius: 0 12px 12px 0; background: rgba(211, 173, 110, .07); font-size: 13.5px; line-height: 1.85; color: #e0d9c6; }
+    .note b { color: var(--gold-2); font-weight: 600; }
+    .crisis { margin: 14px 0 0; padding: 14px 18px; border: 1px solid rgba(233, 82, 63, .4); border-radius: 14px; background: rgba(233, 82, 63, .09); }
+    .crisis b { display: block; color: #ffb3a6; font-weight: 600; letter-spacing: .02em; margin-bottom: 2px; }
+    .crisis p { margin: 4px 0 0; color: #f6e2dc; font-size: 14px; line-height: 1.9; }
+    .crisis a { color: #ffd2c8; text-decoration-color: rgba(255, 210, 200, .5); }
+
+    /* 隐私偏好小面板（privacy.html） */
+    .prefbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 14px 0 4px; padding: 14px 16px; border: 1px solid rgba(211, 173, 110, .3); border-radius: 14px; background: rgba(211, 173, 110, .06); }
+    .prefbar p { margin: 0; font-size: 13.5px; line-height: 1.8; color: #e6dfcc; flex: 1 1 260px; }
+    .btn {
+      -webkit-appearance: none; appearance: none;
+      display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+      min-height: 42px; margin: 0; padding: 8px 20px; border-radius: 999px;
+      border: 1px solid rgba(211, 173, 110, .55); background: rgba(211, 173, 110, .12);
+      color: #f6e3bb; font-family: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: .04em; line-height: 1.4;
+      cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .btn:hover { background: rgba(211, 173, 110, .22); border-color: rgba(241, 213, 157, .8); color: #fff3d6; }
+    .btn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .fallback { margin: 10px 0 0; font-size: 13px; color: #ffb3a6; }
+    .fallback[hidden] { display: none; }
+
+    /* 页脚 */
+    .doc-foot { border-top: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2) 0%, #070a09 100%); }
+    .doc-foot-in {
+      max-width: 900px; margin: 0 auto;
+      padding: 24px clamp(16px, 4vw, 32px) 34px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px;
+      font-size: 12.5px; line-height: 1.8; color: var(--muted);
+    }
+    .doc-foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    .doc-foot a:hover { color: var(--gold-2); border-bottom-color: rgba(211, 173, 110, .5); }
+    .doc-foot .mono { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; color: #878a7f; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+    @media (max-width: 640px) {
+      body { font-size: 14.5px; }
+      .wrap { padding-top: 26px; padding-bottom: 48px; }
+      .card { padding: 18px 16px; border-radius: 16px; }
+      .lead { font-size: 15px; }
+      .meta { font-size: 12px; gap: 4px 14px; }
+      .toc ol { grid-template-columns: 1fr; }
+      /* 窄屏表格：2 列表格逐行堆叠成卡片；3 列表格按行堆叠，表头视觉隐藏（读屏仍可读），单元格用 data-label 作小标题 */
+      .tw { overflow-x: visible; }
+      table.t2, table.t3 { min-width: 0; }
+      table.t2 tbody, table.t2 tr, table.t2 th, table.t2 td,
+      table.t3 tbody, table.t3 tr, table.t3 th, table.t3 td { display: block; width: auto; }
+      table.t2 tr { padding: 10px 14px 12px; border-bottom: 1px solid var(--line); }
+      table.t2 tr:last-child { border-bottom: 0; }
+      table.t2 th { border: 0; padding: 2px 0 3px; white-space: normal; font-size: 12.5px; letter-spacing: .04em; color: var(--gold-2); }
+      table.t2 td { border: 0; padding: 0; }
+      table.t3 thead { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+      table.t3 tr { padding: 12px 14px 13px; border-bottom: 1px solid var(--line); }
+      table.t3 tr:last-child { border-bottom: 0; }
+      table.t3 th { border: 0; padding: 0; white-space: normal; font-size: 13px; }
+      table.t3 th code.k { white-space: normal; word-break: break-all; }
+      table.t3 td { border: 0; padding: 8px 0 0; font-size: 13.5px; }
+      table.t3 td + td { margin-top: 8px; border-top: 1px dashed var(--line); }
+      table.t3 td::before { content: attr(data-label); display: block; margin-bottom: 1px; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; color: var(--gold); }
+      .topbar-in { padding-top: 10px; padding-bottom: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="index.html">
+        <span class="seal" aria-hidden="true">命</span>
+        <span class="brand-t"><b>命势</b><i>K-LINE</i></span>
+      </a>
+      <a class="back" href="index.html"><span aria-hidden="true">←</span> 返回主站</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <p class="kicker">PRIVACY · 隐私说明</p>
+    <h1>隐私说明</h1>
+    <p class="meta">
+      <span>生效日期：2027 年 1 月 1 日</span>
+      <span>最近更新：2027 年 1 月 1 日</span>
+      <span>运营者：<code class="ph">命势 K-LINE 运营组</code></span>
+      <span>适用站点：命势 K-LINE（含本页与使用条款页）</span>
+    </p>
+
+    <p class="lead">命势 K-LINE（下称「本站」）是一个纯静态的命理文化娱乐工具：八字排盘、人生 K 线推演与节点校准，全部在你的浏览器里完成。我们尽量少碰你的数据——默认情况下，你的出生信息、校准记录和写下的经历只保存在你自己的浏览器里，不上传到我们的服务器，也不需要注册账号。</p>
+    <p class="lead">这份说明想用平实的语言讲清楚五件事：我们处理哪些信息、它们放在哪里、我们不会做什么、第三方什么时候才会出现、以及你可以怎样查看、带走和删除自己的数据。</p>
+
+    <div class="tldr" role="note" aria-label="要点速览">
+      <b class="tldr-h">先看结论</b>
+      <ul>
+        <li><b>默认只存本机。</b>称呼、性别、出生日期与时辰、关注方向，以及每次校准的体感选择和写下的经历文字，都只保存在你浏览器的本地存储（localStorage）里。</li>
+        <li><b>默认零第三方请求。</b>字体、脚本、样式全部由本站自己提供；不加载统计、不加载广告、不设 Cookie。</li>
+        <li><b>你同意后才启用。</b>第三方广告与匿名访问统计，只有在站长部署时配置了、并且你在选择条上点了「全部同意」之后才会加载。</li>
+        <li><b>云同步是额外的可选项，默认关闭。</b>只有你在页面里主动开启，才会把匿名设备标识和命盘快照存到云端，方便在清除浏览器缓存或误删记录后找回（它不是账号体系，不能跨设备同步）。</li>
+        <li><b>随时撤回、随时删除。</b>页脚「隐私偏好」可随时改回「仅必要」；清除浏览器的站点数据，就能删掉本机全部记录，不需要经过我们。</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="本页目录">
+      <p class="toc-h">本页目录</p>
+      <ol>
+        <li><a href="#what">我们处理哪些信息</a></li>
+        <li><a href="#where">信息存在哪里</a></li>
+        <li><a href="#not">我们不做的事</a></li>
+        <li><a href="#third">第三方与 Cookie</a></li>
+        <li><a href="#crisis">情绪与危机提示</a></li>
+        <li><a href="#minors">未成年人</a></li>
+        <li><a href="#rights">你的权利</a></li>
+        <li><a href="#security">数据安全与保留期</a></li>
+        <li><a href="#changes">政策变更</a></li>
+        <li><a href="#contact">联系我们</a></li>
+      </ol>
+    </nav>
+
+    <!-- ============================ 01 ============================ -->
+    <section class="card" id="what" aria-labelledby="h-what">
+      <h2 id="h-what"><span class="n" aria-hidden="true">01</span>我们处理哪些信息</h2>
+      <p>本站不要求你注册账号，也不收集你的身份信息。我们接触到的数据只有两类：<strong>你自己填进来、并且只留在浏览器里的内容</strong>，以及<strong>在你明确同意后，由第三方服务产生的技术性数据</strong>。</p>
+
+      <h3>1.1 只存在你浏览器里的信息</h3>
+      <p>下表列出本站当前版本会用到、或为可选功能预留的浏览器本地存储键（localStorage）。它们只存在你的设备上，不会随页面访问发送给任何人。键名与内容可能随版本增减，以实际代码和你在浏览器里看到的内容为准。</p>
+      <div class="tw" role="region" aria-label="本地存储键清单" tabindex="0">
+        <table class="t3">
+          <thead>
+            <tr><th scope="col">存储键</th><th scope="col">里面可能有什么</th><th scope="col">用来做什么</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code class="k">mingshi.kline.own.v2</code></th>
+              <td data-label="里面可能有什么">你自己起的命盘：称呼（最多 12 个字，可不填）、性别、出生日期、出生时辰、是否勾选「时辰不详」、关注方向；每个已校准节点的体感选择、你填写的经历原文、据此算出的关键词与影响说明、更新时间。</td>
+              <td data-label="用来做什么">刷新页面或下次打开时，恢复你的命盘、K 线与校准日志。点「重新起盘」并确认，或清除站点数据，即被删除。示例命盘不会写入这里。</td>
+            </tr>
+            <tr>
+              <th scope="row"><code class="k">mingshi.kline.demo.v2</code></th>
+              <td data-label="里面可能有什么">示例命盘的临时存档。当前版本的示例不落盘，因此通常为空；若后续版本启用，只包含示例里的选项与示例文字，不含你的真实信息。</td>
+              <td data-label="用来做什么">让你在示例模式里的调整在刷新后仍能恢复（如有启用）。</td>
+            </tr>
+            <tr>
+              <th scope="row"><code class="k">mingshi.consent</code></th>
+              <td data-label="里面可能有什么">你的隐私选择：记录版本号、是否同意广告、是否同意匿名统计、选择时间。不含任何身份信息。</td>
+              <td data-label="用来做什么">记住你的选择，不再重复询问；并决定是否允许加载第三方广告与统计脚本。</td>
+            </tr>
+            <tr>
+              <th scope="row"><code class="k">mingshi.kline.device</code></th>
+              <td data-label="里面可能有什么">仅当你主动开启云同步时：一个在本机随机生成的匿名设备标识。它不含姓名、手机号、邮箱，也不与任何账号关联。</td>
+              <td data-label="用来做什么">在云端辨认「同一份同步数据」，便于恢复和删除。</td>
+            </tr>
+            <tr>
+              <th scope="row"><code class="k">mingshi.license.v1</code></th>
+              <td data-label="里面可能有什么">你兑换过的解锁码原文、套餐类型、到期时间、兑换时间。不含支付账号、银行卡、手机号或任何支付信息（付款在第三方收款渠道完成，本站看不到也不保存）。</td>
+              <td data-label="用来做什么">在本机判断「是否已解锁完整版短片」。清除站点数据或到期后即失效。</td>
+            </tr>
+            <tr>
+              <th scope="row"><code class="k">mingshi.video.*</code></th>
+              <td data-label="里面可能有什么">预留给「人生短片」的偏好（如上次选择的配乐 / 主题）。视频与配乐都在你的浏览器里即时生成，不会上传，也不保存在本站的服务器上。</td>
+              <td data-label="用来做什么">记住你在短片面板里的选项，下次打开不用重选。</td>
+            </tr>
+            <tr>
+              <th scope="row"><code class="k">mingshi.kline.ads.*</code></th>
+              <td data-label="里面可能有什么">预留键名。当前版本的广告模块不会写入这类键；若后续版本为控制展示频次、避免重复提示而新增，只会保存与广告位有关的偏好，不含你的命盘或经历文字。广告平台自身的 Cookie 由平台按其规则设置，见第 4 节。</td>
+              <td data-label="用来做什么">预留：广告相关的本地偏好（当前为空）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="soft">说明：以 <code class="k">mingshi.</code> 开头的键都是本站写入的本地存储；除此之外，浏览器自身（以及你安装的扩展、你登录的浏览器账号同步功能）可能保存页面缓存、表单记录等，这属于浏览器自身的行为，不受本站控制。任何以 <code class="k">mingshi.</code> 开头的键，只要你不开启云同步，都不会离开你的浏览器。云同步只涉及 <code class="k">mingshi.kline.device</code>；从云端恢复时，会用云端存档覆盖本机的 <code class="k">mingshi.kline.own.v2</code>。</p>
+
+      <h3>1.2 你写下的经历文字</h3>
+      <p>在节点校准时，你可能会写下几段真实经历。这些文字只在本机做两件事：一是按内置的关键词表算出「偏向支持 / 偏向消耗」等信号，用来调整后续路径的斜率；二是在你自己的校准日志里原样显示。它不会离开你的浏览器——<strong>唯一的例外是你主动开启云同步</strong>，此时它会作为命盘快照的一部分存入云端（见 4.4）。</p>
+
+      <h3>1.3 我们不会要求的信息</h3>
+      <p>本站不要求注册、登录、手机号、邮箱、实名、身份证件、人脸或住址。只有当你主动发邮件联系我们时，我们才会看到你的发件邮箱与邮件内容。</p>
+    </section>
+
+    <!-- ============================ 02 ============================ -->
+    <section class="card" id="where" aria-labelledby="h-where">
+      <h2 id="h-where"><span class="n" aria-hidden="true">02</span>信息存在哪里</h2>
+      <ul class="list">
+        <li><strong>默认只在你的设备上。</strong>本站是一组静态文件（HTML、CSS、JavaScript 与本地字体），没有由我们运营的后端数据库。你的浏览器打开页面后，排盘、推演、校准与绘图全部在本地完成，结果写入浏览器的 localStorage。</li>
+        <li><strong>托管服务商的常规日志。</strong>和所有网站一样，托管服务商（例如 Cloudflare Pages、GitHub Pages 等静态托管平台）为了分发内容与保障安全，可能在其服务器上记录常规访问日志，如 IP 地址、访问时间、请求的页面与浏览器标识。这些日志由托管服务商按其自身政策处理，本站不读取、不汇总，也不用于识别你。</li>
+        <li><strong>匿名访问统计（可选，需你同意）。</strong>只有站长配置了统计、并且你点了「全部同意」，统计脚本才会加载并记录页面访问情况（见 4.3）。</li>
+        <li><strong>第三方广告（可选，需你同意）。</strong>只有站长配置了广告、并且你点了「全部同意」，广告脚本才会加载，广告平台会按其规则使用 Cookie 或设备标识（见 4.2）。</li>
+        <li><strong>云同步（可选，需你主动开启）。</strong>只有你在页面里打开同步并确认后，命盘快照才会保存到云同步服务 Supabase 的数据库中（见 4.4）。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 03 ============================ -->
+    <section class="card" id="not" aria-labelledby="h-not">
+      <h2 id="h-not"><span class="n" aria-hidden="true">03</span>我们不做的事</h2>
+      <ul class="list">
+        <li><strong>不卖、不出租、不交换</strong>你的个人信息，也不把你的经历文字当作营销素材。</li>
+        <li><strong>不要求账号、实名或手机号</strong>；不收集通讯录、精确位置、相册、麦克风、摄像头、剪贴板，也不读取你设备上的其他文件。</li>
+        <li><strong>不在你未同意时加载第三方广告、统计或追踪脚本</strong>，不做跨站追踪，不做跨站行为画像。页面的字体、脚本、样式全部由本站自己提供。</li>
+        <li><strong>不把你的命盘与经历文字提供给广告或统计平台</strong>，也不会把经历文字交给人工逐条阅读或用于训练模型。</li>
+        <li><strong>不向未成年人主动索取信息</strong>，也不针对未成年人投放个性化广告。</li>
+        <li><strong>不因为你拒绝而缩减核心功能。</strong>点「仅必要」之后，排盘、推演、节点校准、命势卡与分享等全部功能照常可用。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 04 ============================ -->
+    <section class="card" id="third" aria-labelledby="h-third">
+      <h2 id="h-third"><span class="n" aria-hidden="true">04</span>第三方与 Cookie</h2>
+      <p>默认情况下，本站不加载任何第三方资源，也不设置任何 Cookie。只有发生下面两种情形之一，第三方才会出现：① 站长在部署时配置了对应模块；② 你点了「全部同意」，或主动开启了云同步。<strong>如果站长没有配置，以下模块就不会生效，页面也不会发出任何相关请求。</strong></p>
+
+      <h3>4.1 你的同意方式</h3>
+      <p>首次访问时，页面底部会出现一条不遮挡主操作的选择条，上面只有两个按钮，没有默认勾选，也没有倒计时：</p>
+      <ul class="list">
+        <li><strong>「仅必要」</strong>：只使用本站运行所必需的本地存储（你的命盘、校准记录和这份选择本身）。不加载广告，不加载统计。</li>
+        <li><strong>「全部同意」</strong>：除必要存储外，允许加载站长已配置的第三方广告与匿名访问统计。</li>
+      </ul>
+      <p>两个按钮的样式、大小与位置同等醒目，我们不会用配色或排序诱导你选哪一个；不点、直接关掉页面，等同于未同意，本站不会加载任何第三方脚本。你的选择保存在 <code class="k">mingshi.consent</code>，随时可以更改。</p>
+      <div class="prefbar">
+        <p><span id="consentNow">正在读取你的隐私选择…</span></p>
+        <button class="btn" type="button" data-consent-open>管理隐私偏好</button>
+      </div>
+      <p class="fallback" id="consentFallback" hidden>隐私偏好组件没有加载成功。你可以在主站页脚点击「隐私偏好」重新选择，或直接清除本站点的浏览器数据来重置选择。</p>
+
+      <h3>4.2 第三方广告（仅在站长配置且你同意后）</h3>
+      <div class="tw" role="region" aria-label="第三方广告说明" tabindex="0">
+        <table class="t2">
+          <tbody>
+            <tr><th scope="row">何时启用</th><td>站长在部署时配置了广告位与广告代码，<strong>并且</strong>你在选择条点了「全部同意」。两者缺一，页面都不会加载广告脚本。</td></tr>
+            <tr><th scope="row">可能涉及的数据</th><td>IP 地址（用于大致定位与防范无效流量）、Cookie 或本地存储中的设备／浏览器标识、浏览器类型与语言、屏幕尺寸、访问的页面地址与来源页、广告的展示与点击记录。</td></tr>
+            <tr><th scope="row">目的</th><td>展示广告、控制展示频次、衡量广告效果、防止作弊。是否展示个性化广告，取决于广告平台与你所在地区的设置。</td></tr>
+            <tr><th scope="row">提供方</th><td>以 Google AdSense 为例；若站长改用其他广告平台，会在启用前更新本页并写明实际服务商。</td></tr>
+            <tr><th scope="row">服务商政策</th><td>Google 隐私权政策：<a href="https://policies.google.com/privacy" rel="noopener noreferrer nofollow" target="_blank">policies.google.com/privacy</a>；广告个性化设置：<a href="https://myadcenter.google.com/" rel="noopener noreferrer nofollow" target="_blank">myadcenter.google.com</a>。</td></tr>
+            <tr><th scope="row">你的选择</th><td>在选择条选「仅必要」即可拒绝；也可以在浏览器里阻止或清除第三方 Cookie，或通过上面的广告设置入口管理个性化广告。广告脚本运行在页面中，若你对此有顾虑，请选择「仅必要」。撤回方法见 4.5。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="soft">广告的内容与准确性由广告平台和广告主负责，本站不为广告背书；每个广告位都会明确标注「广告」。如果站长采用的是自售或赞助位（由站长直接提供的图文，不经过第三方广告平台），同样会标注「广告」，且不会因此向广告平台发送数据；但点击赞助位链接会跳转到第三方站点，之后适用对方的隐私政策。</p>
+
+      <h3>4.3 匿名访问统计（仅在站长配置且你同意后）</h3>
+      <div class="tw" role="region" aria-label="匿名访问统计说明" tabindex="0">
+        <table class="t2">
+          <tbody>
+            <tr><th scope="row">何时启用</th><td>站长配置了统计代码，<strong>并且</strong>你点了「全部同意」。若你的浏览器开启了「请勿追踪」（Do Not Track），统计脚本不会加载。</td></tr>
+            <tr><th scope="row">可能涉及的数据</th><td>访问的页面路径、来源页（如带 utm 参数的链接）、访问时间、浏览器与操作系统类型、屏幕尺寸、语言、由 IP 推断的大致地区（国家级或省级），以及是否为回访。</td></tr>
+            <tr><th scope="row">Cookie 情况</th><td>取决于服务商。例如 GoatCounter、Umami、Plausible 等轻量统计通常不使用 Cookie，只用匿名、聚合的方式计数（个别服务可能在浏览器本地存储里保存会话去重信息，以服务商说明为准）；百度统计等传统统计工具会使用 Cookie。站长实际选用的服务商与其 Cookie 情况，会在启用时写入本栏与部署文档。</td></tr>
+            <tr><th scope="row">目的</th><td>了解哪些内容被阅读、页面是否正常，以便改进；不做用户画像，不与你的命盘或经历文字关联，统计载荷只有页面路径与事件名。</td></tr>
+            <tr><th scope="row">提供方</th><td>由站长选用的统计服务商提供（GoatCounter、Umami、Plausible 或百度统计之一）；实际名称、部署位置与隐私政策链接会在启用时于本栏列出。</td></tr>
+            <tr><th scope="row">你的选择</th><td>选择「仅必要」即不加载；已加载的统计脚本可在浏览器中通过拦截工具或扩展阻止。撤回方法见 4.5。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.4 可选云同步（默认关闭，仅在你主动开启后）</h3>
+      <div class="tw" role="region" aria-label="可选云同步说明" tabindex="0">
+        <table class="t2">
+          <tbody>
+            <tr><th scope="row">何时启用</th><td>站长配置了云同步服务，<strong>并且</strong>你在页面里主动打开同步开关、阅读单独的提示后确认。开启云同步是一项独立的明示同意，不包含在选择条的「全部同意」里；不开启就完全不会上传任何数据。</td></tr>
+            <tr><th scope="row">可能涉及的数据</th><td>随机生成的匿名设备标识（<code class="k">mingshi.kline.device</code>，不含账号、手机号、邮箱或硬件信息）与命盘快照：称呼、性别、出生日期与时辰、是否时辰不详、关注方向、校准记录（体感选项、你填写的经历原文，每条有字数上限、时间）、保存时间、同步写入时间与页面版本号。</td></tr>
+            <tr><th scope="row">目的</th><td>仅用于：在你清除浏览器缓存、误删记录后，把这份命盘存档找回来。它不是账号体系，不能跨设备同步；不用于广告、统计或任何其他用途，也不会提供给广告或统计服务商。</td></tr>
+            <tr><th scope="row">存储位置与接收方</th><td>云同步使用 Supabase 的托管数据库（表名 <code class="k">mingshi_snapshots</code>）。Supabase 的免费层数据中心位于境外（例如新加坡、东京、美东等，具体区域以站长开通时所选为准），因此开启同步意味着你的上述信息将被传输并存储到境外。Supabase 隐私政策：<a href="https://supabase.com/privacy" rel="noopener noreferrer nofollow" target="_blank">supabase.com/privacy</a>。</td></tr>
+            <tr><th scope="row">保留期与删除</th><td>云端快照在 90 天内没有更新会被自动删除；你在本机点「重新起盘」清空命盘时，会同时写入一条「已清除」标记，让云端的旧存档失效；你也可以发邮件至 <code class="ph">mingshikline@163.com</code>，提供你的设备标识申请删除指定的云端记录。</td></tr>
+            <tr><th scope="row">你的选择</th><td>默认关闭。开启时页面会单独提示数据将上传（并存储于境外），你需要单独点选同意；之后可随时在同步设置里关闭并停止上传，或按 4.5 的方式联系我们删除云端数据。需要说明的是：云端的匿名设备标识相当于一把钥匙，任何同时知道它的人都能读取对应存档，请不要把它分享给他人。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.5 如何撤回同意</h3>
+      <ul class="list">
+        <li><strong>改回「仅必要」：</strong>点击主站页脚的「隐私偏好」，或本页上方的「管理隐私偏好」按钮，在重新出现的选择条里点「仅必要」。广告与统计会同时关闭，之后页面不再加载对应脚本；当前页面里已经加载过的第三方脚本，刷新页面后即失效。</li>
+        <li><strong>清除站点数据：</strong>在浏览器设置里清除本站点的 Cookie 与站点数据，会一并删掉 <code class="k">mingshi.consent</code>，下次访问时会重新询问你。</li>
+        <li><strong>云同步：</strong>在同步设置里关闭开关即停止上传；需要删除云端已存记录时，可发邮件至 <code class="ph">mingshikline@163.com</code>，并提供你的设备标识（它就是浏览器里 <code class="k">mingshi.kline.device</code> 的值）。</li>
+        <li><strong>撤回的效力：</strong>撤回只对未来生效。撤回之前已经发生的加载（例如你已经看到过的广告）无法收回，但撤回之后我们不再继续，也不会保留你的同意记录以外的任何东西。</li>
+      </ul>
+
+      <div class="note"><b>关于 Cookie 的小结：</b>默认状态下，本站自己<strong>不设置任何 Cookie</strong>，只使用 localStorage。 Cookie 只可能来自你在「全部同意」后才加载的广告／统计服务，或在浏览器中访问第三方链接之后由对方设置。</div>
+    </section>
+
+    <!-- ============================ 05 ============================ -->
+    <section class="card" id="crisis" aria-labelledby="h-crisis">
+      <h2 id="h-crisis"><span class="n" aria-hidden="true">05</span>情绪与危机提示</h2>
+      <p>本站<strong>不是</strong>心理咨询、医疗机构或危机干预服务，页面上的任何内容都不能替代专业帮助。</p>
+      <p>当你在经历文字里写到「撑不住」「不想活」之类的表达时，页面会在<strong>本地</strong>显示一段支持提示，提醒你去找可信赖的人或专业人士聊一聊。这套识别只在你自己的浏览器里进行：<strong>不记录、不上报、不通知任何人</strong>，也不会把你的文字发给任何第三方。在云同步开启的情况下，你写下的文字仍会随命盘快照一并保存到云端（见 4.4）。</p>
+      <div class="crisis" role="note" aria-label="如果你正处在危机中">
+        <b>如果你此刻正处在危机中</b>
+        <p>请先放下这个页面，立即联系你所在地区的紧急服务（例如中国大陆的 110 / 120）、专业的心理援助机构，或者任何一个你信任的人。你不必一个人扛着。本站无法提供紧急帮助，也无法监测你的状态。</p>
+      </div>
+    </section>
+
+    <!-- ============================ 06 ============================ -->
+    <section class="card" id="minors" aria-labelledby="h-minors">
+      <h2 id="h-minors"><span class="n" aria-hidden="true">06</span>未成年人</h2>
+      <p>本站内容面向成年人以及有一定判断力的青少年。未满 14 周岁的儿童，请在父母或其他监护人的陪同下使用，并由监护人阅读本说明后再决定是否使用。</p>
+      <ul class="list">
+        <li>我们不会主动收集儿童的个人信息，也不针对未成年人投放个性化广告。</li>
+        <li>建议未成年人在监护人同意后，再考虑点「全部同意」或开启云同步；未征得监护人同意前，选「仅必要」就足以使用全部功能。</li>
+        <li>若监护人发现孩子在未经同意的情况下输入了信息：只要清除浏览器中本站的站点数据，本机记录即被彻底删除，无需联系我们。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 07 ============================ -->
+    <section class="card" id="rights" aria-labelledby="h-rights">
+      <h2 id="h-rights"><span class="n" aria-hidden="true">07</span>你的权利</h2>
+      <p>你的数据大多就在你自己手里，所以查看、带走和删除都不需要等我们处理。</p>
+      <ul class="list">
+        <li><strong>查看：</strong>你的命盘与校准记录直接显示在页面上；也可以在浏览器按 F12 打开开发者工具，进入 Application（应用）→ Local Storage，查看本站名下的全部键值。</li>
+        <li><strong>导出：</strong>用命盘页的「复制文字版命书」「保存命势卡 PNG」「复制分享文案」等把内容带走；也可以在开发者工具里复制对应的 localStorage 值自行保存。分享前请留意内容里是否包含你的称呼、出生信息或经历文字。</li>
+        <li><strong>删除本机数据：</strong>任选其一——① 在浏览器设置中清除本站点的数据；② 在命盘页点「重新起盘」并确认，这会删除 <code class="k">mingshi.kline.own.v2</code> 中的命盘与全部校准记录（隐私选择会保留）；③ 在开发者工具里删除以 <code class="k">mingshi.</code> 开头的键。清除后无法恢复。</li>
+        <li><strong>重置隐私选择：</strong>删除 <code class="k">mingshi.consent</code>，或直接按 4.5 改回「仅必要」；清除全部站点数据同样会重置它。</li>
+        <li><strong>云同步数据：</strong>若你开启过云同步，可先在同步设置里关闭开关；要删除云端已保存的记录，请发邮件至 <code class="ph">mingshikline@163.com</code>，并提供你的设备标识——它是保存在你浏览器 <code class="k">mingshi.kline.device</code> 里的一串随机字符（可在开发者工具的 Local Storage 中查看），我们凭它在云端定位并删除对应记录。由于云端只保存这串匿名标识，不保存邮箱或账号，没有它我们无法找到你的数据。另外，在本机点「重新起盘」清空命盘时，系统会同时让云端的旧存档失效。</li>
+        <li><strong>响应时间：</strong>收到你的邮件后，我们会在 15 个工作日内答复。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 08 ============================ -->
+    <section class="card" id="security" aria-labelledby="h-security">
+      <h2 id="h-security"><span class="n" aria-hidden="true">08</span>数据安全与保留期</h2>
+      <ul class="list">
+        <li><strong>本地数据：</strong>保存在你的设备上，安全性取决于你的设备、浏览器以及是否与他人共用。在公用电脑或共享设备上使用后，请清除本站点数据。</li>
+        <li><strong>本站服务器：</strong>本站不运营收集个人信息的服务器，默认没有属于我们的用户数据库；你的内容只存在你的浏览器里。</li>
+        <li><strong>云同步（如开启）：</strong>数据存放在 Supabase 提供的境外数据库中，传输经由 HTTPS；服务端不保存你的 IP 地址（服务商基础设施日志短时保留，属其处理者日志）。由于同步依靠匿名设备标识，请把它当作一把钥匙，不要公开分享。</li>
+        <li><strong>第三方：</strong>广告与统计数据由各自的服务商按其政策与保留期处理。</li>
+        <li><strong>保留期：</strong>本机数据保留到你在浏览器里删除它为止；同意记录保留到清除站点数据为止；云端快照在 90 天内没有更新会被自动删除，或在服务关闭时统一清空。</li>
+        <li><strong>没有绝对的安全：</strong>任何系统都无法保证百分之百安全。我们能做的是尽量少收集、默认不上传，并把选择权交给你。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 09 ============================ -->
+    <section class="card" id="changes" aria-labelledby="h-changes">
+      <h2 id="h-changes"><span class="n" aria-hidden="true">09</span>政策变更</h2>
+      <ul class="list">
+        <li>本说明可能随功能调整而更新，更新后会修改本页顶部的「最近更新」日期。</li>
+        <li>如果变更涉及新增第三方、新增数据上传或改变处理目的，我们会在页面上以显著方式提示，并在必要时重新征求你的同意（同意记录带有版本号，版本升级后需要重新选择）。</li>
+        <li>未经你同意，我们不会把已经按本说明处理的信息，用于本说明未写明的其他用途。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 10 ============================ -->
+    <section class="card" id="contact" aria-labelledby="h-contact">
+      <h2 id="h-contact"><span class="n" aria-hidden="true">10</span>联系我们</h2>
+      <ul class="list">
+        <li><strong>运营者：</strong><code class="ph">命势 K-LINE 运营组</code></li>
+        <li><strong>联系邮箱：</strong><code class="ph">mingshikline@163.com</code></li>
+        <li><strong>适用范围：</strong>与本说明、隐私与数据删除有关的问题，都可以写信到这个邮箱，我们一般会在 15 个工作日内答复。请勿在邮件中附带身份证件、银行卡号等敏感信息。</li>
+      </ul>
+      <p class="soft">本页最后更新于 2027 年 1 月 1 日，自同日起生效。继续使用本站前，也请阅读 <a href="terms.html">使用条款</a>。</p>
+    </section>
+  </main>
+
+  <footer class="doc-foot">
+    <div class="doc-foot-in">
+      <nav class="foot-links" aria-label="页脚导航">
+        <a href="index.html">返回主站</a>
+        <a href="terms.html">使用条款</a>
+        <a href="licenses.html">版权与许可</a>
+        <a href="#main">回到顶部</a>
+      </nav>
+      <span class="mono">© 2027 MINGSHI K-LINE · 生效日期 2027-01-01</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/consent.js" data-auto="off" defer></script>
+  <script>
+    /* privacy.html 局部脚本：显示当前隐私选择；「管理隐私偏好」按钮唤起同意条（由 assets/js/consent.js 提供） */
+    (function () {
+      'use strict';
+      function stateText() {
+        var C = window.MingshiConsent;
+        if (!C || typeof C.get !== 'function') return '无法读取当前选择（隐私组件未加载）。默认视为未同意，本站不会加载第三方广告或统计。';
+        var s = C.get();
+        if (!s.decided) return '你还没有做出选择；在点「全部同意」之前，本站不会加载第三方广告或统计。';
+        if (s.ads && s.analytics) return '你当前的选择是「全部同意」：已允许加载第三方广告与匿名访问统计。';
+        if (!s.ads && !s.analytics) return '你当前的选择是「仅必要」：不加载第三方广告与匿名访问统计。';
+        return '你当前的选择：广告' + (s.ads ? '已同意' : '未同意') + '，匿名统计' + (s.analytics ? '已同意' : '未同意') + '。';
+      }
+      function render() {
+        var el = document.getElementById('consentNow');
+        if (el) el.textContent = stateText();
+      }
+      document.addEventListener('click', function (e) {
+        var t = e.target;
+        while (t && t !== document) {
+          if (t.getAttribute && t.getAttribute('data-consent-open') !== null) break;
+          t = t.parentNode;
+        }
+        if (!t || t === document) return;
+        if (window.MingshiConsent && typeof window.MingshiConsent.open === 'function') {
+          window.MingshiConsent.open();
+          render();
+        } else {
+          var fb = document.getElementById('consentFallback');
+          if (fb) fb.hidden = false;
+        }
+      });
+      window.addEventListener('mingshi:consent', render);
+      window.addEventListener('storage', render);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
+      else render();
+    })();
+  </script>
+</body>
+</html>

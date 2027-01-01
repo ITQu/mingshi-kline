@@ -1,0 +1,15 @@
+{
+  "name": "mingshi-beacon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "命势 K-LINE · 灯塔后台 Worker（只读状态 / MSK1 发码 / 可选账本）。零依赖：无 dependencies / devDependencies，wrangler 仅在部署时用 npx 临时拉取。",
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "test": "node ../.workbuddy/eternity/tests/edge-test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

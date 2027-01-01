@@ -1,0 +1,54 @@
+# 命势 K-LINE · 灯塔后台 Worker（mingshi-beacon）
+# 部署：npx wrangler deploy    （前置步骤见同目录 README.md）
+# 本文件不含任何密钥；密钥一律用 `wrangler secret put <NAME>` 写入 Cloudflare（加密存储、不回显）。
+
+name = "mingshi-beacon"
+main = "src/index.js"
+# 兼容日期只是「固定运行时语义」；如 wrangler 提示过旧，可改为部署当月 1 日（不能晚于今天）。
+compatibility_date = "2025-06-01"
+# 先占用 workers.dev 子域（免费）；绑定自定义域名/路由见 README「可选」一节。
+workers_dev = true
+
+# 可选：可观测性（Workers Logs 免费额度内）。wrangler ≥ 3.80 才认这段，默认注释掉，需要时去掉 "# " 即可。
+# [observability]
+# enabled = true
+
+# 免费额度（以 Cloudflare 官网为准，2026 年口径）：
+#   - Workers 免费计划：100,000 次请求/天，单次 CPU 10 ms；本 Worker 只做一次 ECDSA 签名/验签，远低于上限。
+#   - Workers KV 免费计划：读 100,000 次/天、写 1,000 次/天、删 1,000 次/天、存储 1 GB。
+#     /issue 每次 1 读（幂等查）+ 1 写（落 ORDER:）≈ 每天可发 1,000 单以内不超写额度；
+#     发码量上来后建议把幂等记录迁到 D1（免费额度另计），或仅对当天订单做 KV 幂等。
+#   - 不需要信用卡即可开通免费计划；若账号升级为付费计划，额度与计费随之变化，与本文件无关。
+
+# KV：幂等订单（ORDER:<orderId>，TTL 30 天）+ 只读状态（STATE:last-run / STATE:latest-report）
+#      + 账本（LEDGER:<ts>:<rand>）。
+# 创建：npx wrangler kv namespace create BEACON_KV   → 把输出的 id 填到下面。
+# 暂不启用 KV 也能部署：把下面整个 [[kv_namespaces]] 块注释掉即可；
+#   此时 /health 的 kv=false、/status 返回 200 {}、/issue 仍可发码但没有幂等（会返回 warning）。
+[[kv_namespaces]]
+binding = "BEACON_KV"
+id = "<REPLACE_WITH_KV_NAMESPACE_ID>"
+
+# 非敏感变量写这里；敏感值一律用 secret（不要写进本文件，也不要提交到仓库）。
+[vars]
+# 例：PUBLIC_SITE_ORIGIN = "https://你的域名"   # 目前代码未强制使用，仅作备注/后续 CORS 白名单扩展
+
+# ── 需要手动写入的 Secrets（`npx wrangler secret put <NAME>`，详见 README 第 4 步）──────────────
+#   ADMIN_SECRET         必填。管理口令，客户端请求头 x-admin-secret 必须与之完全相等（建议 ≥24 位随机串，
+#                        生成：node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"）。
+#   LICENSE_PRIVATE_JWK  必填。发码私钥（ECDSA P-256 私有 JWK JSON 字符串，含 kty/crv/x/y/d），
+#                        从本机 .workbuddy/media/keys/license-private.pem 用 README 里的 node 一行命令导出后
+#                        通过 stdin 管道写入，不要落盘到仓库、不要截图、不要贴聊天。私钥只在 Cloudflare 加密
+#                        存储里；丢了可重新 `wrangler secret put`；泄露必须立刻换密钥对并重发码（已发出的旧码
+#                        会因公钥更换而全部失效）。
+#   LICENSE_PUBLIC_JWK   可选但推荐。公钥 JWK JSON（`node tools/gen-license.mjs --print-jwk` 输出里花括号
+#                        那一段）。Worker 会用它与私钥的 x/y 做一致性校验（不一致直接拒绝签名，防止配错密钥
+#                        导致用户收到验不过的码）；不设时 Worker 用私钥 JWK 自带的 x/y 自检。
+#
+# 说明：Cloudflare 的 secret 是「加密绑定」，不会出现在 wrangler.toml / 仓库 / 日志里；
+#       本仓库任何文件都不应出现 d 字段的值或 PEM 私钥正文。
+
+# ── 可选：绑定自定义域名（需要域名已托管在 Cloudflare DNS，免费计划可用）───────────────────────
+# routes = [
+#   { pattern = "license.你的域名", custom_domain = true }
+# ]

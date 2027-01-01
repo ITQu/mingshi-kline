@@ -1,0 +1,89 @@
+/* ==========================================================================
+   命势 K-LINE · 本地字体（由 tools/build-fonts.py 自动生成，请勿手改）
+   重跑: python tools/build-fonts.py
+   所有字体文件均位于 assets/fonts/，运行时零外部请求。
+   字体许可: SIL Open Font License 1.1（见 assets/fonts/licenses/）
+     · Noto Serif SC / Noto Sans SC  © The Noto Project Authors
+     · DM Mono                      © The DM Mono Project Authors
+   ========================================================================== */
+
+/* Noto Serif SC 500 */
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/noto-serif-sc-500.woff2") format("woff2");
+}
+
+/* Noto Serif SC 700 */
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/noto-serif-sc-700.woff2") format("woff2");
+}
+
+/* Noto Serif SC 900 */
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("../fonts/noto-serif-sc-900.woff2") format("woff2");
+}
+
+/* Noto Sans SC 400 */
+@font-face {
+  font-family: "Noto Sans SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/noto-sans-sc-400.woff2") format("woff2");
+}
+
+/* Noto Sans SC 500 */
+@font-face {
+  font-family: "Noto Sans SC";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/noto-sans-sc-500.woff2") format("woff2");
+}
+
+/* Noto Sans SC 700 */
+@font-face {
+  font-family: "Noto Sans SC";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/noto-sans-sc-700.woff2") format("woff2");
+}
+
+/* DM Mono 300 */
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("../fonts/dm-mono-300.woff2") format("woff2");
+}
+
+/* DM Mono 400 */
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/dm-mono-400.woff2") format("woff2");
+}
+
+/* DM Mono 500 */
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/dm-mono-500.woff2") format("woff2");
+}

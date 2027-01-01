@@ -1,0 +1,47 @@
+<!-- ==========================================================================
+     命势 K-LINE · 广告位容器片段（ad-slots.snippet.html）
+     由 eng-ads 产出，供 eng-index 粘贴进 index.html。
+     只插入下面两个 <div class="ad-slot" …>，不要改动其它 DOM、不要加内联样式。
+     --------------------------------------------------------------------------
+     ① 落地页广告位 landing-mid
+        位置：在 #method 区块结束后、#lexicon 区块开始前。
+        index.html（eng-ads 读取时的版本）锚点：
+          第 265 行  </section>                                ← #method 的收尾
+          第 266 行  （空行）
+          第 267 行  <!-- K 线读法 -->
+          第 268 行  <section class="section lexicon" id="lexicon">
+        做法：在第 265 行 </section> 之后、第 268 行 <section … id="lexicon"> 之前
+             插入下面【① 落地页】那一段（1 行注释 + 1 行容器）。
+        说明：容器是 #landing 的直接子元素。横向宽度/左右留白与 .section 对齐
+             （max-width: var(--maxw) 减去两侧 var(--pad-x)），垂直方向用负 margin
+             吃掉上下两个 section 各自 padding 的一部分，避免多出一整段空白；
+             样式全部在 assets/css/ads.css 的 .ad-slot[data-ad-slot="landing-mid"]。
+     ② 仪表盘广告位 dash-verdict
+        位置：在结论卡 #verdictCard 结束后、校准日志卡 #journalCard 开始前。
+        index.html（同上版本）锚点：
+          第 562 行  </section>                                ← #verdictCard 的收尾
+          第 563 行  （空行）
+          第 564 行  <section class="card journal-card hidden" id="journalCard">
+        做法：在第 562 行 </section> 之后、第 564 行 <section … id="journalCard">
+             之前插入下面【② 仪表盘】那一段（1 行注释 + 1 行容器）。
+        说明：它是 .dash-rest（display:flex; flex-direction:column; gap:22px）
+             的直接子元素，自动与上下两张卡片保持 22px 间距，无需额外包裹。
+             容器不占用任何已有 id，不参与 app.js 的显隐逻辑。
+     --------------------------------------------------------------------------
+     同时需要（由 eng-index 改 index.html，eng-ads 不直接改）：
+       1) <head> 内、style.css 之后：      <link rel="stylesheet" href="assets/css/ads.css">
+       2) </body> 前、app.js 之后：         <script src="assets/js/ads.js"></script>
+          （若启用 AdSense：在 ads.js 之前放一行 window.MINGSHI_ADS 配置，见 docs/ADS.md）
+       3) 容器本身不写内联样式 / onclick / 图片 / iframe，完全由 assets/js/ads.js
+          按 window.MINGSHI_ADS 决定渲染；未配置时只显示「广告位 · 预留」占位、零外部请求。
+     ========================================================================== -->
+
+
+<!-- ============ ① 落地页：插在 第 265 行 </section> 与 第 268 行 <section class="section lexicon" id="lexicon"> 之间 ============ -->
+<!-- 广告位：落地页中段（assets/js/ads.js 渲染；未配置时仅占位） -->
+<div class="ad-slot" data-ad-slot="landing-mid" role="complementary" aria-label="广告位"></div>
+
+
+<!-- ============ ② 仪表盘：插在 第 562 行 </section> 与 第 564 行 <section class="card journal-card hidden" id="journalCard"> 之间 ============ -->
+<!-- 广告位：校准结论之后（assets/js/ads.js 渲染；未配置时仅占位） -->
+<div class="ad-slot" data-ad-slot="dash-verdict" role="complementary" aria-label="广告位"></div>

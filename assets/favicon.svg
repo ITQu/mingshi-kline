@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="命势 K-LINE">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141c18"/><stop offset="1" stop-color="#080b0a"/></linearGradient>
+    <linearGradient id="up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d59d"/><stop offset="1" stop-color="#c79a52"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#0b100e"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="url(#bg)"/>
+  <rect x="1.75" y="1.75" width="60.5" height="60.5" rx="12.25" fill="none" stroke="#d3ad6e" stroke-opacity=".5" stroke-width="1.5"/>
+  <g stroke-linecap="round">
+    <line x1="13" y1="34" x2="13" y2="55" stroke="#8f7753" stroke-width="1.8"/>
+    <rect x="9" y="38" width="8" height="12" rx="1.6" fill="#8f7753"/>
+    <line x1="30.5" y1="30" x2="30.5" y2="53" stroke="#b8955f" stroke-width="1.8"/>
+    <rect x="26.5" y="33.5" width="8" height="13" rx="1.6" fill="#b8955f"/>
+    <line x1="48" y1="24" x2="48" y2="48" stroke="#d3ad6e" stroke-width="1.8"/>
+    <rect x="44" y="27" width="8" height="14.5" rx="1.6" fill="url(#up)"/>
+    <path d="M10 30.5 L22 22 L34 25.5 L54.5 10" fill="none" stroke="#f1d59d" stroke-width="2.4"/>
+    <path d="M48.6 10.2 L55 9.8 L54.6 16.2" fill="none" stroke="#f1d59d" stroke-width="2.4"/>
+  </g>
+</svg>

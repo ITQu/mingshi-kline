@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0e0d">
+  <meta name="description" content="命势 K-LINE 使用条款：本站是文化娱乐与自我反思工具，所有排盘、指数、判词与建议均为算法生成的隐喻，不构成医疗、心理、投资、法律、财务、婚恋或任何现实决策建议。">
+  <title>使用条款 · 命势 K-LINE</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <!-- 本页为自包含独立页：不加载任何外部字体、样式或脚本资源。 -->
+  <style>
+    /* ======================================================================
+       命势 K-LINE · 法律页公共样式（privacy.html / terms.html 内联共用，系统字体栈）
+       ====================================================================== */
+    :root {
+      --bg: #090c0b;
+      --bg-2: #0d1210;
+      --panel: #121816;
+      --paper: #f1e8d4;
+      --paper-2: #fbf4e4;
+      --muted: #a6a497;
+      --line: rgba(238, 226, 201, .10);
+      --line-2: rgba(238, 226, 201, .20);
+      --gold: #d3ad6e;
+      --gold-2: #f1d59d;
+      --seal: #e9523f;
+      --serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --r: 18px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      height: 100%;
+      color-scheme: dark;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+    body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--paper);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.85;
+      font-weight: 400;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      background:
+        radial-gradient(1100px 700px at 88% -6%, rgba(211, 173, 110, .08), transparent 62%),
+        radial-gradient(900px 700px at -10% 12%, rgba(52, 96, 76, .14), transparent 60%),
+        var(--bg);
+    }
+    @supports (overflow-x: clip) { body { overflow-x: clip; } }
+    h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    a {
+      color: var(--gold-2);
+      text-decoration: underline;
+      text-decoration-color: rgba(211, 173, 110, .45);
+      text-decoration-thickness: 1px;
+      text-underline-offset: .2em;
+    }
+    a:hover { color: #fff3d6; text-decoration-color: var(--gold-2); }
+    :focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; border-radius: 4px; }
+    ::selection { background: rgba(211, 173, 110, .35); color: #fff8e8; }
+
+    .skip {
+      position: absolute; left: -9999px; top: 0; z-index: 50;
+      padding: 10px 18px; border-radius: 0 0 10px 0;
+      background: var(--gold-2); color: #17100a; font-weight: 600; text-decoration: none;
+    }
+    .skip:focus { left: 0; }
+
+    /* 顶栏 */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9, 12, 11, .84);
+      -webkit-backdrop-filter: blur(16px) saturate(1.25);
+      backdrop-filter: blur(16px) saturate(1.25);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-in {
+      max-width: 900px; margin: 0 auto;
+      padding: 12px clamp(16px, 4vw, 32px);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--paper); min-width: 0; }
+    .seal {
+      flex: 0 0 auto; width: 30px; height: 30px; border-radius: 8px;
+      background: var(--seal); color: #fff5e6;
+      font-family: var(--serif); font-weight: 700; font-size: 17px; line-height: 1;
+      display: grid; place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 6px 14px -6px rgba(233, 82, 63, .7);
+    }
+    .brand-t { display: inline-flex; align-items: baseline; gap: 7px; font-family: var(--serif); line-height: 1; white-space: nowrap; }
+    .brand-t b { font-size: 19px; font-weight: 700; letter-spacing: .12em; color: var(--paper-2); }
+    .brand-t i { font-style: normal; font-family: var(--mono); font-size: 10.5px; letter-spacing: .22em; color: var(--gold); }
+    .back {
+      display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+      padding: 7px 14px; border: 1px solid var(--line-2); border-radius: 999px;
+      font-size: 13.5px; line-height: 1.5; color: var(--paper); text-decoration: none; white-space: nowrap;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .back:hover { color: var(--gold-2); border-color: rgba(211, 173, 110, .6); background: rgba(211, 173, 110, .08); }
+
+    /* 正文容器 */
+    .wrap { max-width: 900px; margin: 0 auto; padding: clamp(30px, 5vw, 56px) clamp(16px, 4vw, 32px) 64px; }
+    .kicker { font-family: var(--mono); font-size: 11.5px; letter-spacing: .22em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+    h1 {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(32px, 5.4vw, 46px); line-height: 1.22; letter-spacing: .03em;
+      color: var(--paper-2); margin-bottom: 14px;
+    }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; line-height: 1.7; color: var(--muted); margin-bottom: 22px; }
+    .meta span { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lead { font-size: 16px; line-height: 1.95; color: var(--paper); max-width: 44em; margin-bottom: 14px; }
+    .lead:last-of-type { margin-bottom: 24px; }
+
+    code.k, code.ph {
+      font-family: var(--mono); font-size: .86em; line-height: 1.5;
+      color: var(--gold-2); background: rgba(211, 173, 110, .1);
+      border: 1px solid rgba(211, 173, 110, .22); border-radius: 6px;
+      padding: 1px 6px; word-break: break-word; overflow-wrap: anywhere;
+    }
+    code.ph { border-style: dashed; border-color: rgba(241, 213, 157, .6); background: rgba(241, 213, 157, .08); white-space: nowrap; }
+
+    /* 要点速览 */
+    .tldr {
+      position: relative; margin: 0 0 22px; padding: 18px 20px 18px 22px;
+      border: 1px solid rgba(211, 173, 110, .28); border-radius: var(--r);
+      background: linear-gradient(135deg, rgba(211, 173, 110, .1), rgba(211, 173, 110, .03) 55%, rgba(18, 24, 22, .6));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+    }
+    .tldr-h { display: block; font-family: var(--serif); font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--gold-2); margin-bottom: 8px; }
+    .tldr li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.85; color: #ece4d2; }
+    .tldr li + li { margin-top: 5px; }
+    .tldr li::before { content: ""; position: absolute; left: 2px; top: .74em; width: 6px; height: 6px; border-radius: 1.5px; background: var(--gold); transform: rotate(45deg); }
+    .tldr li b { color: var(--paper-2); font-weight: 600; }
+
+    /* 目录 */
+    .toc { margin: 0 0 26px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); background: rgba(18, 24, 22, .6); }
+    .toc-h { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: var(--gold); margin-bottom: 8px; }
+    .toc ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 20px; counter-reset: toc; }
+    .toc li { counter-increment: toc; min-width: 0; }
+    .toc a { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; font-size: 13.5px; line-height: 1.6; color: #dcd5c2; text-decoration: none; }
+    .toc a:hover { color: var(--gold-2); }
+    .toc a::before { content: counter(toc, decimal-leading-zero); font-family: var(--mono); font-size: 10.5px; color: var(--gold); flex: 0 0 auto; letter-spacing: .05em; }
+
+    /* 章节卡片 */
+    .card {
+      position: relative; margin: 0 0 18px;
+      padding: clamp(20px, 3.2vw, 30px) clamp(18px, 3.2vw, 30px);
+      border: 1px solid var(--line); border-radius: var(--r);
+      background: linear-gradient(180deg, #131a18 0%, #0f1513 100%);
+      box-shadow: 0 30px 60px -50px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .04);
+      scroll-margin-top: 76px;
+    }
+    .card h2 {
+      display: flex; align-items: baseline; gap: 12px;
+      font-family: var(--serif); font-weight: 700; font-size: clamp(20px, 2.6vw, 24px);
+      line-height: 1.4; letter-spacing: .04em; color: var(--paper-2);
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+    }
+    .card h2 .n { font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .12em; color: var(--gold); flex: 0 0 auto; transform: translateY(-2px); }
+    .card h3 { position: relative; font-family: var(--sans); font-size: 15.5px; font-weight: 600; line-height: 1.6; letter-spacing: .02em; color: var(--paper-2); margin: 22px 0 8px; padding-left: 12px; }
+    .card h2 + h3 { margin-top: 2px; }
+    .card h3::before { content: ""; position: absolute; left: 0; top: .42em; bottom: .42em; width: 3px; border-radius: 2px; background: linear-gradient(180deg, var(--gold-2), var(--gold)); }
+    .card h4 { margin: 16px 0 4px; font-size: 14.5px; font-weight: 600; line-height: 1.7; color: var(--paper); }
+    .card p { font-size: 14.5px; line-height: 1.95; color: #e6dfcc; margin: 10px 0; }
+    .card p:first-of-type, .card h2 + p, .card h3 + p { margin-top: 0; }
+    .card strong { color: var(--paper-2); font-weight: 600; }
+    .card p.soft { font-size: 13px; line-height: 1.85; color: var(--muted); }
+
+    /* 列表 */
+    .list { margin: 10px 0 4px; }
+    .list > li { position: relative; padding-left: 20px; font-size: 14.5px; line-height: 1.9; color: #e6dfcc; }
+    .list > li + li { margin-top: 7px; }
+    .list > li::before { content: ""; position: absolute; left: 3px; top: .8em; width: 5px; height: 5px; border-radius: 1.5px; background: var(--gold); transform: rotate(45deg); opacity: .9; }
+    .list > li > strong:first-child { color: var(--paper-2); }
+    .list ul, .list ol { margin: 6px 0 0; }
+    .list ul > li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.85; color: #d9d2bf; }
+    .list ul > li + li { margin-top: 4px; }
+    .list ul > li::before { content: "–"; position: absolute; left: 0; top: 0; color: var(--gold); opacity: .8; }
+    .list ol { counter-reset: sub; }
+    .list ol > li { position: relative; padding-left: 22px; font-size: 14px; line-height: 1.85; color: #d9d2bf; counter-increment: sub; }
+    .list ol > li + li { margin-top: 4px; }
+    .list ol > li::before { content: counter(sub) "."; position: absolute; left: 0; top: 0; color: var(--gold); font-family: var(--mono); font-size: 12px; }
+
+    /* 表格（窄屏在容器内横向滚动，页面本身不溢出） */
+    .tw { margin: 12px 0 6px; border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; background: rgba(9, 13, 11, .45); }
+    .tw:focus-visible { outline-offset: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.8; text-align: left; }
+    table.t3 { min-width: 640px; }
+    table.t2 { min-width: 540px; }
+    thead th { font-weight: 600; font-size: 12.5px; letter-spacing: .06em; color: var(--gold-2); white-space: nowrap; background: rgba(211, 173, 110, .08); padding: 10px 14px; border-bottom: 1px solid rgba(211, 173, 110, .28); text-align: left; }
+    tbody td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: #e3dcc9; }
+    tbody th { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 600; color: var(--paper-2); white-space: nowrap; width: 1%; font-size: 13.5px; }
+    tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+    td code.k { white-space: nowrap; }
+    .tw-hint { display: none; margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* 提示块 */
+    .note { margin: 14px 0 0; padding: 12px 16px; border-left: 3px solid var(--gold); border-radius: 0 12px 12px 0; background: rgba(211, 173, 110, .07); font-size: 13.5px; line-height: 1.85; color: #e0d9c6; }
+    .note b { color: var(--gold-2); font-weight: 600; }
+    .note p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.85; color: #e0d9c6; }
+    .crisis { margin: 14px 0 0; padding: 14px 18px; border: 1px solid rgba(233, 82, 63, .4); border-radius: 14px; background: rgba(233, 82, 63, .09); }
+    .crisis b { display: block; color: #ffb3a6; font-weight: 600; letter-spacing: .02em; margin-bottom: 2px; }
+    .crisis p { margin: 4px 0 0; color: #f6e2dc; font-size: 14px; line-height: 1.9; }
+
+    /* 隐私偏好小面板（privacy.html 共用） */
+    .prefbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 14px 0 4px; padding: 14px 16px; border: 1px solid rgba(211, 173, 110, .3); border-radius: 14px; background: rgba(211, 173, 110, .06); }
+    .prefbar p { margin: 0; font-size: 13.5px; line-height: 1.8; color: #e6dfcc; flex: 1 1 260px; }
+    .btn {
+      -webkit-appearance: none; appearance: none;
+      display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+      min-height: 42px; margin: 0; padding: 8px 20px; border-radius: 999px;
+      border: 1px solid rgba(211, 173, 110, .55); background: rgba(211, 173, 110, .12);
+      color: #f6e3bb; font-family: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: .04em; line-height: 1.4;
+      cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .btn:hover { background: rgba(211, 173, 110, .22); border-color: rgba(241, 213, 157, .8); color: #fff3d6; }
+    .btn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .fallback { margin: 10px 0 0; font-size: 13px; color: #ffb3a6; }
+    .fallback[hidden] { display: none; }
+
+    /* 页脚 */
+    .doc-foot { border-top: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2) 0%, #070a09 100%); }
+    .doc-foot-in {
+      max-width: 900px; margin: 0 auto;
+      padding: 24px clamp(16px, 4vw, 32px) 34px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px;
+      font-size: 12.5px; line-height: 1.8; color: var(--muted);
+    }
+    .doc-foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    .doc-foot a:hover { color: var(--gold-2); border-bottom-color: rgba(211, 173, 110, .5); }
+    .doc-foot .mono { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; color: #878a7f; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+    @media (max-width: 640px) {
+      body { font-size: 14.5px; }
+      .wrap { padding-top: 26px; padding-bottom: 48px; }
+      .card { padding: 18px 16px; border-radius: 16px; }
+      .lead { font-size: 15px; }
+      .meta { font-size: 12px; gap: 4px 14px; }
+      .toc ol { grid-template-columns: 1fr; }
+      .tw-hint { display: block; }
+      .topbar-in { padding-top: 10px; padding-bottom: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="index.html">
+        <span class="seal" aria-hidden="true">命</span>
+        <span class="brand-t"><b>命势</b><i>K-LINE</i></span>
+      </a>
+      <a class="back" href="index.html"><span aria-hidden="true">←</span> 返回主站</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <p class="kicker">TERMS · 使用条款</p>
+    <h1>使用条款</h1>
+    <p class="meta">
+      <span>生效日期：2027 年 1 月 1 日</span>
+      <span>最近更新：2027 年 1 月 1 日</span>
+      <span>运营者：<code class="ph">命势 K-LINE 运营组</code></span>
+      <span>适用站点：命势 K-LINE（含本页与隐私说明页）</span>
+    </p>
+
+    <p class="lead">欢迎使用命势 K-LINE。在开始排盘之前，请花几分钟读一下这份使用条款。它想讲清楚三件事：这个工具是什么、不是什么，以及我们彼此的责任边界。</p>
+    <p class="lead">继续使用本站，即表示你已阅读并同意本条款与 <a href="privacy.html">《隐私说明》</a>。如果你不同意其中任何内容，请停止使用本站。</p>
+
+    <div class="tldr" role="note" aria-label="要点速览">
+      <b class="tldr-h">先看结论</b>
+      <ul>
+        <li><b>这是一个文化娱乐与自我反思工具。</b>所有排盘、指数、判词与建议都是算法生成的隐喻，可以当作一面有趣的「哈哈镜」，而不是人生的地图。</li>
+        <li><b>它不构成任何专业建议。</b>医疗、心理、投资、法律、财务、婚恋……都不行；你的重要决定请交给有资质的专业人士和你自己。</li>
+        <li><b>指数不是收益。</b>命势指数是模型内的相对刻度，与真实的财富、健康或寿命无关；「校准完成度」只反映你填了多少内容。</li>
+        <li><b>请善意使用。</b>不骗人、不骚扰、不冒充，不批量抓取，不宣称本站能精准预测未来或替人「消灾改命」。</li>
+        <li><b>免费、按现状提供。</b>不保证随时可用或永不中断；重要的经历记录请自己备份（保存命势卡或文字版命书）。</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="本页目录">
+      <p class="toc-h">本页目录</p>
+      <ol>
+        <li><a href="#nature">服务性质与免责声明</a></li>
+        <li><a href="#warranty">无保证</a></li>
+        <li><a href="#conduct">你的使用行为</a></li>
+        <li><a href="#ip">内容与知识产权</a></li>
+        <li><a href="#ads">广告</a></li>
+        <li><a href="#links">第三方链接与服务</a></li>
+        <li><a href="#liability">责任限制</a></li>
+        <li><a href="#law">争议与适用法律</a></li>
+        <li><a href="#changes">条款变更</a></li>
+        <li><a href="#misc">其他与联系方式</a></li>
+        <li><a href="#video-pay">人生短片与付费解锁</a></li>
+      </ol>
+    </nav>
+
+    <!-- ============================ 01 ============================ -->
+    <section class="card" id="nature" aria-labelledby="h-nature">
+      <h2 id="h-nature"><span class="n" aria-hidden="true">01</span>服务性质与免责声明</h2>
+
+      <h3>1.1 本站是什么</h3>
+      <p>命势 K-LINE 是一款基于传统八字命理（干支历、节气、大运与流年等）与一套简化量化模型的互动文化产品：它把你的出生信息排成四柱，再用 K 线的形式把人生的起伏画出来，并允许你在换大运、关键流年等节点写下真实经历，实时重算后续的路径与结论。</p>
+      <p>它的用途是<strong>文化娱乐与自我反思</strong>：让传统命理以一种更好玩、更直观的方式被看见，也给你一个停下来回顾自己经历的理由。</p>
+
+      <h3>1.2 本站不是什么</h3>
+      <p>请特别注意：页面上的<strong>所有排盘、命势指数、开盘价、涨跌、判词、节点提示、校准结论与行动建议，均由算法根据你输入的出生信息与体感选择自动生成，属于隐喻表达</strong>，并且：</p>
+      <ul class="list">
+        <li>不构成医疗、心理、投资、法律、财务、婚恋、职业、学业或任何其他领域的专业意见或现实决策建议；</li>
+        <li>不预测任何具体事件一定会发生、不会发生或何时发生；</li>
+        <li>不能用于诊断、治疗或评估任何身体或心理疾病，也不能替代药物或专业治疗；</li>
+        <li>不代表对未来的承诺或保证，也不构成任何形式的要约或收益承诺。</li>
+      </ul>
+      <p>关于几个容易误读的指标，我们想说得更直白一些：</p>
+      <ul class="list">
+        <li><strong>命势指数与 K 线：</strong>指数以 100 为开盘，只是模型内部的一条相对刻度线；红涨绿跌沿用 A 股的视觉习惯，与真实的股票、基金或任何资产价格无关，<strong>不是收益率，也不是对你财富、健康或寿命的量化</strong>。</li>
+        <li><strong>校准完成度：</strong>只反映你在多少个节点上填写了选择与文字，用来提示还可以补充多少信息；它不代表推演与现实相符的程度，也不是对你的评价。</li>
+        <li><strong>「偏喜 / 偏忌」与各类判词：</strong>是传统命理概念在简化模型里的映射，属于文化叙事的一部分，不构成任何现实指导。</li>
+      </ul>
+
+      <h3>1.3 请自己决定</h3>
+      <p>你的重大决定——就医、用药、投资、借贷、婚姻、迁徙、诉讼等等——请咨询相应领域有资质的专业人士，并为你自己的选择负责。请不要把本站的任何一句话当作做决定的依据。</p>
+    </section>
+
+    <!-- ============================ 02 ============================ -->
+    <section class="card" id="warranty" aria-labelledby="h-warranty">
+      <h2 id="h-warranty"><span class="n" aria-hidden="true">02</span>无保证</h2>
+      <ul class="list">
+        <li><strong>按现状提供。</strong>本站以「现状」和「可用」的状态提供，不做任何明示或默示的保证，包括但不限于可用性、准确性、完整性、及时性、不中断、无错误、安全性或适用于特定目的。</li>
+        <li><strong>可能中断或变更。</strong>我们可能因维护、升级、托管平台调整、网络故障，或广告、统计、云同步等第三方服务的变化，随时调整、中断或停止部分乃至全部功能，且不承担事先通知的义务（我们会尽量提前在页面提示）。</li>
+        <li><strong>没有服务等级承诺。</strong>本站是免费工具。云同步、广告与统计都是可选模块，依赖第三方免费服务，可能随时不可用或发生数据丢失。</li>
+        <li><strong>请自己备份。</strong>清除浏览器数据、更换设备或浏览器，都可能让你保存在本机的命盘与经历记录消失。重要的内容请用「保存命势卡 PNG」「复制文字版命书」「复制分享文案」等方式自行留存。</li>
+        <li><strong>模型本身的局限。</strong>排盘与推演建立在简化的规则与假设之上，同一份输入永远得到同一条曲线——这是为了可复现，并不意味着它与现实相符。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 03 ============================ -->
+    <section class="card" id="conduct" aria-labelledby="h-conduct">
+      <h2 id="h-conduct"><span class="n" aria-hidden="true">03</span>你的使用行为</h2>
+      <p>使用本站时，你同意：</p>
+      <ul class="list">
+        <li><strong>遵守法律。</strong>遵守你所在地区的法律法规，不利用本站从事任何违法活动。</li>
+        <li><strong>尊重他人。</strong>不冒用他人身份、不编造他人信息；输入他人的出生信息前，请确认你已获得对方同意。</li>
+        <li><strong>不用于欺骗或伤害。</strong>不利用本站或基于本站生成的排盘、命势卡、文字版命书去诈骗、骚扰、威胁、歧视、冒充专业人士，或宣称本站能精准预测未来、能替人消灾改命，以此误导他人或收费牟利。</li>
+        <li><strong>不用于需要资质的场景。</strong>不把本站内容用于医疗、心理诊疗、投资荐股等需要专业资质的活动。</li>
+        <li><strong>不滥用技术资源。</strong>不对本站进行批量抓取、爬虫、镜像、自动化高频请求、压力测试，也不试图绕过、破坏或干扰本站及托管平台的安全与访问控制。</li>
+        <li><strong>不提交违法内容。</strong>不在经历文字中填写违法、侵权、侮辱、色情、暴力或宣扬自伤的内容；若你开启云同步，你保证所填写的内容合法，且你有权存储它。</li>
+        <li><strong>不误导他人。</strong>分享本站内容时，不删除、遮挡或篡改页面上的免责声明与广告标识，不把虚构的排盘结果冒充真实经历传播。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 04 ============================ -->
+    <section class="card" id="ip" aria-labelledby="h-ip">
+      <h2 id="h-ip"><span class="n" aria-hidden="true">04</span>内容与知识产权</h2>
+      <ul class="list">
+        <li><strong>本站的成果归我们。</strong>本站的页面设计、视觉、文案模板、代码、算法模型、命势卡模板、图标等，其知识产权归 <code class="ph">命势 K-LINE 运营组</code> 或相关权利人所有。其中使用到的开源组件与字体归其各自许可方，并遵循相应的开源许可协议。</li>
+        <li><strong>允许的分享。</strong>我们允许你为个人、非商业的目的使用本站，并把生成的命势卡、一句话分享文案与文字版命书用于个人分享或社交平台发布。发布前请自行判断其中是否包含你不愿公开的称呼、出生信息或经历文字——你的分享由你自己决定并负责。</li>
+        <li><strong>不允许的做法。</strong>未经书面许可，不得将本站或其实质部分复制、镜像、反编译、转售、商业化运营，不得用于训练商业模型，也不得以本站的名义对外提供服务或作出承诺。</li>
+        <li><strong>你的经历文字归你。</strong>你在经历文字里填写的内容归你所有。默认情况下它只保存在你的浏览器里；只有你主动开启云同步时，才授权我们在提供同步功能所必需的范围内存储与回传该内容，除此之外不作任何使用。</li>
+        <li><strong>第三方名称。</strong>页面中提及的第三方名称与商标（如广告平台、云服务商）归其各自所有者，仅用于如实说明。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 05 ============================ -->
+    <section class="card" id="ads" aria-labelledby="h-ads">
+      <h2 id="h-ads"><span class="n" aria-hidden="true">05</span>广告</h2>
+      <ul class="list">
+        <li>本站可能展示第三方广告，用来维持这个免费工具。广告只在站长配置、并且你同意后展示；没配置或你选择「仅必要」时，页面不会出现广告。</li>
+        <li><strong>广告位会明确标注。</strong>每个广告位都会以「广告」等字样与本站内容区分开，不会伪装成我们的推荐或结论。</li>
+        <li><strong>广告内容由第三方负责。</strong>广告由广告平台提供并投放，其内容、准确性、合法性由广告主与广告平台负责，本站不为广告背书，也不对广告中的商品或服务承担任何责任。</li>
+        <li><strong>你与广告主的交易与本站无关。</strong>如果你通过广告与广告主发生交易或纠纷，请直接联系对方解决；因广告造成的损失，请向广告主或广告平台主张。</li>
+        <li><strong>本站不会把你的命盘数据交给广告平台。</strong>广告脚本运行在页面中，可能按平台规则使用 Cookie 或设备标识（详见《隐私说明》第 4 节）；如果你不想看到个性化广告，可在「隐私偏好」里选择「仅必要」。</li>
+        <li><strong>发现问题欢迎告诉我们。</strong>如果你看到虚假、侵权或违法的广告，请发邮件到 <code class="ph">mingshikline@163.com</code>，我们会尽快处理或屏蔽。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 06 ============================ -->
+    <section class="card" id="links" aria-labelledby="h-links">
+      <h2 id="h-links"><span class="n" aria-hidden="true">06</span>第三方链接与服务</h2>
+      <ul class="list">
+        <li>本站可能包含指向第三方网站或服务的链接，例如托管平台、广告平台、云服务商的隐私政策页面。</li>
+        <li>这些网站由第三方独立运营，有其自己的使用条款与隐私政策；我们不对其内容、可用性或数据处理方式负责，也不对其作出任何保证。</li>
+        <li>当你点击外链离开本站后，请自行阅读并遵守对方网站的规则。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 07 ============================ -->
+    <section class="card" id="liability" aria-labelledby="h-liability">
+      <h2 id="h-liability"><span class="n" aria-hidden="true">07</span>责任限制</h2>
+      <ul class="list">
+        <li>你理解并使用本站，风险由你自行承担。对于因使用或无法使用本站，或因依赖本站任何内容（包括排盘、指数、判词、校准结论与分享内容）而作出的决定或遭受的损失，<strong>在法律允许的最大范围内</strong>，<code class="ph">命势 K-LINE 运营组</code> 不承担间接、附带、特殊、惩罚性或后果性的赔偿责任，也不对利润、数据或机会的损失负责。</li>
+        <li>对于因故意或重大过失造成的损失，以及依据适用法律不得限制或排除的责任，不适用上一款。</li>
+        <li>若你所在地区的法律不允许排除某些保证或限制某些责任，则以该法律的规定为准，我们在该等法律允许的范围内承担责任。</li>
+        <li>本条不排除或限制你依据适用法律享有的、无法通过约定排除的权利。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 08 ============================ -->
+    <section class="card" id="law" aria-labelledby="h-law">
+      <h2 id="h-law"><span class="n" aria-hidden="true">08</span>争议与适用法律</h2>
+      <ul class="list">
+        <li>本条款的订立、效力、解释与履行，适用中华人民共和国法律（不含其冲突法规则）。</li>
+        <li>因本条款或本站产生的争议，双方应先友好协商；协商不成的，任一方可依法向有管辖权的人民法院提起诉讼。</li>
+        <li>在争议解决之前，本条款的其余部分继续有效。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 09 ============================ -->
+    <section class="card" id="changes" aria-labelledby="h-changes">
+      <h2 id="h-changes"><span class="n" aria-hidden="true">09</span>条款变更</h2>
+      <ul class="list">
+        <li>我们可能不时修改本条款，修改后会更新本页顶部的「最近更新」日期；重大变更会在页面上以显著方式提示。</li>
+        <li>变更后你继续使用本站，视为接受修改后的条款；如果你不同意，请停止使用，并可以清除浏览器中本站的站点数据。</li>
+        <li>变更不会追溯适用于变更前已经发生的争议。</li>
+      </ul>
+    </section>
+
+    <!-- ============================ 10 ============================ -->
+    <section class="card" id="misc" aria-labelledby="h-misc">
+      <h2 id="h-misc"><span class="n" aria-hidden="true">10</span>其他与联系方式</h2>
+      <ul class="list">
+        <li><strong>条款可分。</strong>若本条款的任何一条被认定为无效或不可执行，不影响其余条款的效力。</li>
+        <li><strong>与隐私说明的关系。</strong>我们如何处理你的信息，适用单独的 <a href="privacy.html">《隐私说明》</a>；两者共同构成你与本站之间的约定。</li>
+        <li><strong>运营者：</strong><code class="ph">命势 K-LINE 运营组</code></li>
+        <li><strong>联系邮箱：</strong><code class="ph">mingshikline@163.com</code>（一般会在 15 个工作日内答复）</li>
+      </ul>
+      <div class="note">
+        <b>一句话总结：</b>
+        <p>把它当作一场关于时间与自己的文化游戏，认真玩，但别当真到让它替你做决定。</p>
+      </div>
+      <p class="soft">本页最后更新于 2027 年 1 月 1 日，自同日起生效。</p>
+    </section>
+
+    <!-- ============================ 11 ============================ -->
+    <section class="card" id="video-pay" aria-labelledby="h-video-pay">
+      <h2 id="h-video-pay"><span class="n" aria-hidden="true">11</span>人生短片与付费解锁</h2>
+      <ul class="list">
+        <li><strong>短片是什么。</strong>「人生短片」是把你在本站已经生成的排盘与 K 线结果（或站内提供的古人模板），在你的浏览器里即时绘制成一段竖屏视频（约 24–34 秒），配以程序化合成的原创配乐。它不是新的预测，也不改变任何推演结论；古人模板只讲已发生的历史，评分是可视化的艺术化刻度。</li>
+        <li><strong>全程本机生成。</strong>视频、配乐都在你的设备上合成，不上传、不存到本站服务器；我们看不到你的视频内容，也不保存你的短片文件。</li>
+        <li><strong>免费预览与付费完整版。</strong>免费预览可看到整段分镜，但导出限约 12 秒并带水印；付费解锁后可导出完整时长、无水印、高清竖屏（1080×1920），并可使用全部配乐与主题。具体套餐、价格与时长以站内解锁面板展示为准。</li>
+        <li><strong>解锁码是虚拟商品。</strong>解锁码（形如 MSK1.…）为一次性发放的虚拟商品，兑换后即开始计算有效期。已发放且可正常使用的码原则上不支持退款；若因本站原因导致无法生成或无法兑换，可来信说明订单信息，我们核实后补发或退款。未成年的你请在监护人同意后再购买。</li>
+        <li><strong>解锁码仅限本人使用。</strong>不得转售、批量生成、公开分享或用于违法用途；发现滥用我们可能停止相应授权码的使用。</li>
+        <li><strong>技术边界。</strong>本站是纯静态网站，解锁校验在浏览器本地完成，无法做到绝对防止技术绕过。我们会持续更新模板与篇目；请通过站内公示的渠道获取解锁码，通过非正规渠道获取的码可能无效或随时失效。</li>
+        <li><strong>分享到第三方平台。</strong>是否下载、上传或分享由你自行决定并操作；发布到抖音、小红书、视频号等平台时，请遵守该平台规则，不得去除来源标识后冒充原创或用于商业售卖。站内配乐为程序化原创合成，但你在平台发布时仍应遵守平台的音乐版权规则。</li>
+        <li><strong>不承诺效果。</strong>我们不承诺任何播放量、涨粉或收益；短片是文化娱乐内容，不构成医疗、心理、投资、法律、财务或任何现实决策建议。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="doc-foot">
+    <div class="doc-foot-in">
+      <nav class="foot-links" aria-label="页脚导航">
+        <a href="index.html">返回主站</a>
+        <a href="privacy.html">隐私说明</a>
+        <a href="terms.html">使用条款</a>
+        <a href="licenses.html">版权与许可</a>
+        <a href="#main">回到顶部</a>
+      </nav>
+      <span class="mono">© 2027 MINGSHI K-LINE · 生效日期 2027-01-01</span>
+    </div>
+  </footer>
+</body>
+</html>

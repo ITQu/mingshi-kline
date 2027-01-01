@@ -1,0 +1,135 @@
+# ============================================================================
+# 命势 K-LINE · 响应头规则（文件名固定为 _headers，无扩展名，放站点根目录）
+# ----------------------------------------------------------------------------
+# 谁认这个文件：Cloudflare Pages（✅ 本项目首选）、Netlify（✅ 语法兼容）。
+# 谁不认：GitHub Pages、Gitee Pages、EdgeOne Pages、本地 file:// / node tools/serve.mjs。
+#         这些环境下本规则不生效（也不会报错），详见 docs/DEPLOY-FREE.md
+#         「安全头在哪些宿主上生效」一节。
+#
+# 语法（Cloudflare Pages 文档）：
+#   · 一个规则 = 首行路径模式 + 下面若干行「缩进 2 空格」的 Header-Name: value
+#   · 路径模式：只允许一个 *（贪婪匹配，可跨 /），且只能放在模式末尾；也支持 :name 占位符
+#   · 同一请求命中多条规则 → 所有头合并；同名头不是覆盖而是用逗号拼接！
+#       - 列表型头（X-Robots-Tag 等）拼接没问题
+#       - 但 Content-Security-Policy 出现两次 = 两条策略同时生效（取交集，越拼越严），
+#         所以本文件里 CSP 只出现一次；要改 CSP 请直接改 /* 里那一行，不要另起一行
+#       - Cache-Control 出现两次会拼出互相冲突的指令（max-age 重复），
+#         所以本文件里「同一路径只写一次 Cache-Control」：/* 不设 Cache-Control，
+#         由下面各分组各自设置；若将来要给 /* 加默认 Cache-Control，必须在每个更窄的
+#         规则里先写「! Cache-Control」摘掉再重新给值（见下方 /assets/fonts/* 的写法）
+#   · 规则按文件顺序执行；「! Header-Name」（! 后要有空格）只能摘掉它上面规则加的头
+#   · 限制：最多 100 条规则，单行（含缩进）≤ 2000 字符 —— 当前 16 条规则
+#   · 注释只能单独成行、以 # 开头，本文件不把注释写进规则的缩进块里（避免解析歧义）
+#
+# 现状（2027-01-01 核对 index.html 与 assets/**）：
+#   · 站点零第三方请求、零 fetch/XHR、无 iframe、无内联事件；但 <head> 里有一段 JSON-LD
+#     （<script type="application/ld+json">，结构化数据）—— 它也算内联脚本，受 script-src 管辖，
+#     所以 script-src 里的 'unsafe-inline' 目前是必需的（去掉会被浏览器拦掉结构化数据）
+#   · index.html 有 2 处内联 style="…" 属性 → style-src 必须留 'unsafe-inline'
+#   · CSS 背景用到 data:image/svg+xml（data:）、分享卡 canvas → blob: 下载 → img-src 需 data: blob:
+#   · 所有脚本/样式/字体/图标均为同源相对路径 → 'self' 足够
+#   · 已上线资源：assets/css/{fonts,style,ads}.css、assets/js/{engine,chart,share,sharecard,app}.js、
+#     assets/vendor/lunar.js、assets/fonts/*.woff2、assets/favicon.svg、assets/icons/*.png、
+#     assets/og-cover.png、manifest.webmanifest、robots.txt、sitemap.xml
+# 因此下面 CSP 是「本站在当下的精确最小值 + 给内联脚本/样式的 'unsafe-inline'」。
+# 若启用 AdSense / 统计 / 云同步等第三方，必须按 docs/DEPLOY-FREE.md
+# 「启用第三方时怎么改 CSP」一节在同一行里加白，否则会被浏览器拦截（控制台会报 CSP 错误）。
+# ============================================================================
+
+# ---------- 1. 全站安全头（所有路径：HTML / JS / CSS / 字体 / 404 都带） ----------
+# X-Frame-Options 与 frame-ancestors 'self' 是同一件事的新旧两种写法：只允许同源页面嵌 iframe。
+#   将来若做「第三方可嵌入的分享卡 iframe」，需把 frame-ancestors 改成具体来源、去掉 XFO
+#   （XFO 只有 DENY / SAMEORIGIN 两档，无法列白名单）；当前无需放开。
+# 可选加固（默认不加，需要时在下面块内补一行，缩进 2 空格）：
+#   Strict-Transport-Security: max-age=31536000   ← *.pages.dev 已 HSTS 预载；绑自定义域名并确认全站 HTTPS 后再开
+#   Cross-Origin-Opener-Policy: same-origin       ← 本站无弹窗依赖；接了第三方登录/支付弹窗就可能要撤
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# ---------- 2. HTML：不缓存，每次发布立即可见 ----------
+# 说明：Cloudflare Pages 把 / 映射到 /index.html、把 /privacy 映射到 /privacy.html（308 跳转），
+# 规则按「请求路径」匹配，所以 / 与 /index.html、/privacy 与 /privacy.html 都要各写一条。
+# privacy.html / terms.html 由 eng-legal 生成、404.html 为可选文件：路径暂时不存在也无害，
+# 规则只是「命中时生效」，不会因为文件缺失而报错。
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/privacy.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/privacy
+  Cache-Control: public, max-age=0, must-revalidate
+
+/terms.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/terms
+  Cache-Control: public, max-age=0, must-revalidate
+
+/404.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# ---------- 3. 字体：长缓存 ----------
+# 先给「assets 根下的 *.woff2」兜底（* 贪婪、可跨目录，所以它也会命中 assets/fonts/ 下的文件），
+# 再用更窄的 /assets/fonts/* 摘掉重设，保证每个字体响应最终只有一条 Cache-Control。
+# ⚠️ 已知取舍（改前先读）：现有字体文件名只带字重、不带内容哈希
+#   （noto-serif-sc-500.woff2 等，由 python tools/build-fonts.py 生成）。
+#   immutable + 一年意味着：将来「重建字体后仍是同名文件」，老访客最长一年内仍用旧子集，
+#   新文案可能缺字，直到他强刷 / 清缓存。两种正确做法（二选一，都不改本文件结构）：
+#     a) 重建字体时在 assets/css/fonts.css 的 url 后加版本号，如
+#        url("../fonts/noto-serif-sc-500.woff2?v=2")，每次重建把 v 加 1 ——
+#        浏览器按完整 URL 缓存，版本号一变即失效（推荐；需要 build-fonts.py 支持 ?v=，见部署交接文档）；
+#     b) 或把下面两处改成 Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+#        （7 天 + 后台刷新，重建后最多一周收敛）。
+# 注意：/assets/fonts/ 下的 glyphs.txt、licenses/*.txt 也会被这条规则长缓存（运行时不会请求，无影响）。
+/assets/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# ---------- 4. 脚本 / 样式 / 图片 / 第三方库：短缓存 + 后台刷新 ----------
+# 这些文件名都没有内容哈希（app.js、style.css、ads.js、icon-192.png…），做不到「换文件=换 URL」，
+# 所以只能用短缓存：10 分钟内可被浏览器复用；超过 10 分钟后先给旧文件、后台静默回源取新版
+# （stale-while-revalidate），即「发布后 10 分钟内访客拿到新版，且不阻塞渲染」。
+# /assets/js/* 已覆盖 assets/js/ads.js（广告位渲染）与将来可能新增的 assets/js/cloud.js（云同步）：
+#   两者同属无哈希文件名，沿用短缓存即可，无需另建规则。
+# /assets/css/* 已覆盖 style.css / fonts.css / ads.css。
+# 注意 * 是贪婪且可跨目录：/assets/*.png 同时命中 assets/icons/icon-192.png、assets/og-cover.png，
+#   所以不要再为 assets/icons/ 单独写一条，否则同一文件会出现两条 Cache-Control。
+# 将来新增加的不是 woff2/png/svg 的资源（.jpg/.webp/.ico/.mp4…）：要么在这里补一条同款短缓存规则
+#   （模式要能覆盖到它，且不要和已有规则重叠），要么让它走 /* 的默认行为（无显式 Cache-Control）。
+/assets/js/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+/assets/css/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+/assets/vendor/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+/assets/*.png
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+/assets/*.svg
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+# ---------- 5. 根目录杂项（仅备注，不单独建规则） ----------
+# /robots.txt、/sitemap.xml、将来的 /ads.txt（AdSense 验证）、/privacy.html 之外的 .html：
+#   robots.txt / sitemap.xml / ads.txt 只命中 /* 的安全头，不带显式 Cache-Control → 按 Pages 默认
+#   （默认就是每次带 ETag 校验的短缓存，改完即生效），对这类小文件正合适。
+# 若希望 ads.txt 显式短缓存，仿照上面加一条（加之前确认没有更宽的规则给它设过 Cache-Control，
+# 否则要像字体那样先「! Cache-Control」）：
+#   /ads.txt
+#     Cache-Control: public, max-age=600
