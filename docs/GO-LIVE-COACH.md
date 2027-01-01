@@ -132,7 +132,7 @@ node tools/treasury.mjs --add --plan month --price 19.9 --channel afdian --note 
 
 - [x] A 三行信息已发我，占位符清零、dist 重打（2027-01-01 13:10：命势 K-LINE 运营组｜mingshikline@163.com；域名先按 pages.dev 填，13:27 已改为实际线上 https://mingshi-kline.mingshikline.workers.dev）
 - [x] B 线上已能打开：https://mingshi-kline.mingshikline.workers.dev/（Workers 静态资源部署，非 Pages；canonical/sitemap 已同步为该域名，待把 13:27 后的 dist 再上传一次）
-- [ ] C GitHub 仓库已建并推上去（Public/Private 已定）
+- [x] C GitHub 仓库已建并推上去（Public/Private 已定）：推送到 `https://github.com/ITQu/mingshi-kline`（main，首个提交 961b48a，现 HEAD 2d561dd）；Settings→Pages→Source 已选 GitHub Actions，pages.yml 绿灯，deploy-pages.yml 已停用；已删掉老仓库 `ITQu/ITQu.github.io` 遗留的 CNAME `itesti.cc`（它会让所有项目站 301 到死域）
 - [ ] D1 Actions beacon 手动跑通一次
 - [ ] D2（可选）Worker 部署，`/health` 返回 200
 - [ ] E 收款通道开通并完成首笔试单（发码 → 兑换 → 记账）
@@ -140,7 +140,18 @@ node tools/treasury.mjs --add --plan month --price 19.9 --channel afdian --note 
 
 ---
 
-## 现状（2027-01-01 13:27）
+## 现状（2027-01-01 14:22，最新）
+
+- **主入口（canonical）**：`https://itqu.github.io/mingshi-kline/`（GitHub Pages 项目站，由 `pages.yml` 在 push main 时自动部署；最近成功 run 对应提交 2d561dd）。
+- **镜像**：`https://mingshi-kline.mingshikline.workers.dev/`（Cloudflare Worker + 静态资源，版本 46e32d19）。用 `npx wrangler login` 登录后 `npx wrangler deploy` 更新；`site-worker.mjs` 负责把 `/` 与无后缀路径回退到 `*.html`（`wrangler.toml`：`html_handling = "none"`、`binding = "ASSETS"`、`preview_urls = false`）。
+- canonical / og:url / og:image / twitter:image / JSON-LD url / sitemap 4 条 loc / robots Sitemap 全部指向 `https://itqu.github.io/mingshi-kline/`；两个入口均已核对 200 且内容一致（2027-01-01 14:22）。
+- GitHub Pages 侧无 CSP 等安全头（不读 `_headers`，仅 HSTS）；完整安全头在 workers.dev 镜像侧。
+- 说明：`robots.txt` 只在主机根生效（`itqu.github.io/robots.txt`），项目子路径下的 robots.txt 搜索引擎不读，sitemap 需在 Search Console/Bing 手动提交（待办）。
+- ⚠️ 两个免费域名（`*.github.io`、`*.workers.dev`）在中国大陆网络都不稳定；长期面向大陆用户仍建议买自有域名绑定（用户操作）。
+
+---
+
+## 现状（2027-01-01 13:27，已被 14:22 段取代）
 
 - 已上线地址：`https://mingshi-kline.mingshikline.workers.dev/`（用 Cloudflare Workers 静态资源上传的，不是 Pages 项目 → 没有 `pages.dev` 地址）。
 - 已核对：首页可打开、隐私页显示「运营者：命势 K-LINE 运营组 / 联系邮箱：mingshikline@163.com」、无占位符。
