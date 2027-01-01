@@ -225,6 +225,10 @@ jobs:
 
       - name: 提交日报回仓库（无变化则直接退出）
         # if: always() —— 前面的检查失败也要把「失败这件事」记进仓库，这是唯一能跨天留下的记忆。
+        # 同日重跑注意：重跑的工作区停在「触发那次运行的旧提交」上，直接 pull --rebase 会与远端
+        # 已提交的同名日报冲突（2027-01-01 实测：冲突后 HEAD 停在远端提交，push 变成 no-op 却显示成功，
+        # panshi 的报告被静默丢掉）。因此这里改为：先快照本次生成的三个白名单目录 → fetch 并
+        # hard reset 到远端最新 → 把快照盖回 → 提交推送 → 最后校验远端确实指向本次提交。
         if: always()
         run: |
           set -uo pipefail
@@ -234,22 +238,57 @@ jobs:
           BRANCH="${GITHUB_REF_NAME:-main}"
 
           # 只强制加入三个白名单目录（state / reports / obs）：.gitignore 把整个 .workbuddy/ 忽略了，不加 -f 会「无变化」。
-          # 必须逐个判断存在再 add：`git add -f 路径A 路径B` 只要有一个路径不存在就整条失败、什么都不加
-          # （已干跑复现过）。这两个目录是白名单，.workbuddy/media/keys 之类的私钥目录永远不在其中。
-          for d in .workbuddy/eternity/state .workbuddy/ops/reports .workbuddy/obs; do
-            if [ -e "$d" ]; then
-              git add -f -- "$d" || echo "::warning::git add 失败：$d"
-            fi
+          # .workbuddy/media/keys 之类的私钥目录永远不在其中。
+          DIRS=".workbuddy/eternity/state .workbuddy/ops/reports .workbuddy/obs"
+
+          SNAP="$RUNNER_TEMP/beacon-snap"
+          rm -rf "$SNAP"; mkdir -p "$SNAP"
+          for d in $DIRS; do
+            if [ -e "$d" ]; then mkdir -p "$SNAP/$(dirname "$d")"; cp -a "$d" "$SNAP/$d"; fi
           done
 
-          if git diff --cached --quiet; then
-            echo "::notice::报告与状态无变化，跳过提交与推送"
+          git fetch -q origin "$BRANCH" || echo "::warning::git fetch 失败，继续用当前 HEAD"
+          if git rev-parse --verify -q "origin/$BRANCH" >/dev/null; then
+            git reset -q --hard "origin/$BRANCH"
+            for d in $DIRS; do
+              if [ -e "$SNAP/$d" ]; then rm -rf "$d"; mkdir -p "$(dirname "$d")"; cp -a "$SNAP/$d" "$d"; fi
+            done
+          fi
+
+          stage_and_commit() {
+            for d in $DIRS; do
+              if [ -e "$d" ]; then git add -f -- "$d" || echo "::warning::git add 失败：$d"; fi
+            done
+            if git diff --cached --quiet; then
+              echo "::notice::报告与状态无变化，跳过提交与推送"
+              return 1
+            fi
+            # [skip ci]：这次提交只含报告与状态，不需要因此重复触发 Pages 部署（省私有仓库分钟数）。
+            git commit -q -m "chore(beacon): 灯塔日报 ${DAY} [skip ci]" -m "由 .github/workflows/beacon.yml 自动生成；仅含 .workbuddy/ 下的日报与值班状态。"
+            return 0
+          }
+
+          if ! stage_and_commit; then
             exit 0
           fi
 
-          # [skip ci]：这次提交只含报告与状态，不需要因此重复触发 Pages 部署（省私有仓库分钟数）。
-          git commit -m "chore(beacon): 灯塔日报 ${DAY} [skip ci]" -m "由 .github/workflows/beacon.yml 自动生成；仅含 .workbuddy/ 下的日报与值班状态。"
+          if ! git push -q origin "HEAD:${BRANCH}"; then
+            echo "::warning::首次推送被拒，基于远端最新提交用本次快照覆盖后重试"
+            git fetch -q origin "$BRANCH"
+            git reset -q --hard "origin/$BRANCH"
+            for d in $DIRS; do
+              if [ -e "$SNAP/$d" ]; then rm -rf "$d"; mkdir -p "$(dirname "$d")"; cp -a "$SNAP/$d" "$d"; fi
+            done
+            if stage_and_commit; then
+              git push -q origin "HEAD:${BRANCH}"
+            fi
+          fi
 
-          # 先 rebase 再推，避免与人类或其它 bot 的新提交打架
-          git pull --rebase --autostash origin "$BRANCH" || echo "::warning::pull --rebase 失败（可能有冲突），继续尝试推送"
-          git push origin "HEAD:${BRANCH}"
+          # 校验：远端分支必须真的指向本次提交，否则显式失败（不允许「没推上去却绿灯」）
+          REMOTE_SHA="$(git ls-remote origin "refs/heads/$BRANCH" | awk '{print $1}')"
+          LOCAL_SHA="$(git rev-parse HEAD)"
+          if [ -z "$REMOTE_SHA" ] || [ "$REMOTE_SHA" != "$LOCAL_SHA" ]; then
+            echo "::error::推送未生效：远端 $BRANCH=$REMOTE_SHA，本地 HEAD=$LOCAL_SHA"
+            exit 1
+          fi
+          echo "已推送：$LOCAL_SHA → $BRANCH"

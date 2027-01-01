@@ -899,7 +899,14 @@ function writeDay(day, outDir) {
     moonXiu: day.xiu.moon ? day.xiu.moon.xiu : null,
     driftOk: day.drift && day.drift.available ? day.drift.ok : null
   };
-  fs.appendFileSync(path.join(outDir, 'log.jsonl'), JSON.stringify(logLine) + '\n', 'utf8');
+  // log.jsonl 按日期去重（同日重跑只替换当天的行，不重复追加）
+  const logPath = path.join(outDir, 'log.jsonl');
+  const prevLines = fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8').split('\n').filter((l) => l.trim()) : [];
+  const kept = prevLines.filter((l) => {
+    try { return JSON.parse(l).date !== day.date; } catch (e) { return true; }
+  });
+  kept.push(JSON.stringify(logLine));
+  fs.writeFileSync(logPath, kept.join('\n') + '\n', 'utf8');
   return file;
 }
 
