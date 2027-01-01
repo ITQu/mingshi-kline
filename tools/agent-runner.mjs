@@ -54,7 +54,7 @@ const USAGE = `用法：
   --max-tokens <n>     回复最大 token 数，默认 ${DEFAULT_MAX_TOKENS}（范围 32–8192；也可用 env LLM_MAX_TOKENS）
   --timeout <ms>       单次请求超时毫秒，默认 ${DEFAULT_TIMEOUT_MS}（也可用 env LLM_TIMEOUT_MS）
   --state-dir <dir>    状态目录，默认 <repo>/.workbuddy/eternity/state（也可用 env ETERNITY_STATE_DIR）
-  --context <file>     追加一份人类提供的上下文文本（只读，最多 2500 字符进入上下文）
+  --context <file>     追加一份人类提供的上下文文本（只读，最多 3000 字符进入上下文）
   --date <YYYY-MM-DD>  覆盖报告日期（默认本地今天）
   -h, --help           显示本帮助
 
@@ -253,7 +253,7 @@ function buildContext({ role, roleName, date, stateDir, customContextPath }) {
     const p = path.resolve(process.cwd(), customContextPath.trim());
     const raw = readText(p);
     if (raw === null) out.push(`- 指定的上下文文件读取失败：${path.basename(p)}`);
-    else out.push(`- 来源：${path.basename(p)}（截取前 2500 字符）`, '', '```text', trunc(redact(raw).trim(), 2500), '```');
+    else out.push(`- 来源：${path.basename(p)}（截取前 3000 字符）`, '', '```text', trunc(redact(raw).trim(), 3000), '```');
   } else {
     out.push('- （本次未通过 --context 提供人类材料）');
   }

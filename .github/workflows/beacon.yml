@@ -153,7 +153,26 @@ jobs:
             echo "skipped:no-runner（tools/agent-runner.mjs 不存在，可能尚未合并）"
             exit 0
           fi
-          node tools/agent-runner.mjs --role panshi 2>&1 | tee "$RUNNER_TEMP/beacon-logs/runner.log"
+
+          # 把今天各步骤的真实输出压成一份 ≤3000 字符的摘要，通过 --context 喂给 panshi；
+          # 否则模型只能看到「文件存在」，看不到四道闸/账本/天象的实际结果，只会回「信息不足」。
+          # 顺序按重要性排：阻断项 copyright-check 在前，其后 qa / 版权材料 / 账本 / 司天。
+          CTX="$RUNNER_TEMP/beacon-context.md"
+          {
+            printf '# 今日值守日志摘要（%s，自动汇总自各步骤真实输出）\n' "$(date -u +%F)"
+            for pair in "copyright-check:cc.log:8" "qa:qa.log:6" "copyright-pack:cp.log:6" "treasury:treasury.log:10" "obs:obs.log:6"; do
+              name="${pair%%:*}"; rest="${pair#*:}"; f="${rest%%:*}"; n="${rest##*:}"
+              if [ -s "$RUNNER_TEMP/beacon-logs/$f" ]; then
+                printf '\n## %s（末尾 %s 行）\n```text\n' "$name" "$n"
+                tail -n "$n" "$RUNNER_TEMP/beacon-logs/$f" | cut -c1-180
+                printf '```\n'
+              else
+                printf '\n## %s\n- 无日志（该步骤可能未执行或提前失败）\n' "$name"
+              fi
+            done
+          } > "$CTX"
+
+          node tools/agent-runner.mjs --role panshi --context "$CTX" 2>&1 | tee "$RUNNER_TEMP/beacon-logs/runner.log"
 
       - name: 生成灯塔日报
         # if: always() —— 前面任何一步失败（包括 npm ci）都要留下日报，这才是「值守记录」。
