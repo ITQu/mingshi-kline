@@ -2,6 +2,11 @@
 
 把一生的起伏画成一张 K 线：八字排盘定底稿，八十年大运与流年走势呈现节奏；在换大运与关键流年写下真实经历，实时校准之后的斜率与结论。也可把古人的一生做成竖屏短片（`assets/data/figures.js` + `video-*.js`）。免费、无需注册，数据只存本机浏览器；仅供文化娱乐与自我反思，不构成任何决策建议。
 
+## 在线访问
+
+- **主入口（对外只发这一个）**：<https://itqu.github.io/mingshi-kline/> —— GitHub Pages 项目站，`pages.yml` 在 push `main` 时自动部署。中国大陆可直连，但走境外节点，首次打开约 2–4 秒、偶有波动。
+- 海外镜像：`https://mingshi-kline.mingshikline.workers.dev/`（Cloudflare Worker，`wrangler deploy` 更新）。**大陆 DNS 被污染、直连打不开，不要对外发布**；canonical 已指向主入口。
+
 ## 快速开始
 
 ```bash

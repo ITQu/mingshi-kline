@@ -147,6 +147,7 @@ node tools/treasury.mjs --add --plan month --price 19.9 --channel afdian --note 
 - canonical / og:url / og:image / twitter:image / JSON-LD url / sitemap 4 条 loc / robots Sitemap 全部指向 `https://itqu.github.io/mingshi-kline/`；两个入口均已核对 200 且内容一致（2027-01-01 14:22）。
 - GitHub Pages 侧无 CSP 等安全头（不读 `_headers`，仅 HSTS）；完整安全头在 workers.dev 镜像侧。
 - 说明：`robots.txt` 只在主机根生效（`itqu.github.io/robots.txt`），项目子路径下的 robots.txt 搜索引擎不读，sitemap 需在 Search Console/Bing 手动提交（待办）。
+- **15:18 大陆访问实测与决定（方案 A）**：`workers.dev` 在阿里 DNS 解析为 162.125.83.1（污染）、直连 15s 超时，**大陆不可用，只作海外镜像，不对外发**；`itqu.github.io` DNS 正常（185.199.108–111.153），直连 200 但 TLS 3.4s / 总约 4s、偶发超时。决定：对外统一只发 `https://itqu.github.io/mingshi-kline/`；已写入 `README.md`。若日后要真正快（0.2–0.5s），需走「自有域名 + 实名 + ICP 备案 + 国内节点（腾讯云 COS/EdgeOne 或阿里 OSS）」，域名费 ¥30–80/年，实名与备案只能本人办。
 - ⚠️ 两个免费域名（`*.github.io`、`*.workers.dev`）在中国大陆网络都不稳定；长期面向大陆用户仍建议买自有域名绑定（用户操作）。
 
 ---
