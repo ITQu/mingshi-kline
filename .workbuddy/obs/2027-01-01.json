@@ -1,0 +1,643 @@
+{
+  "schema": "obs-daily/v1",
+  "tool": "obs-daily",
+  "version": "1.0.0",
+  "date": "2027-01-01",
+  "timezone": "Asia/Shanghai（固定 UTC+08:00）",
+  "asOf": "2027-01-01 12:00:00 +08:00",
+  "asOfNote": "当日天象量取北京时间 12:00（午时中点）；节气倒计时以此为起点",
+  "sun": {
+    "approx": true,
+    "method": "Meeus《Astronomical Algorithms》ch.25 低精度视黄经 / 赤纬 / 均时差",
+    "longitudeDeg": 280.494,
+    "declinationDeg": -23.023,
+    "rightAscensionDeg": 281.414,
+    "equationOfTimeMin": -3.3
+  },
+  "timeCorrection": {
+    "definition": "真太阳时 = 北京时间 + (观测经度 − 120°)×4 分钟 + 均时差",
+    "longitudeDeg": 120,
+    "longitudeTermMin": 0,
+    "correctionAtNoonMin": -3.3,
+    "peakAbsMin": 3.51,
+    "peakAtHour": 23,
+    "minMin": -3.51,
+    "maxMin": -3.06,
+    "intradaySpanMin": 0.45,
+    "hourly": [
+      {
+        "hour": 0,
+        "eotMin": -3.06,
+        "corrMin": -3.06
+      },
+      {
+        "hour": 1,
+        "eotMin": -3.08,
+        "corrMin": -3.08
+      },
+      {
+        "hour": 2,
+        "eotMin": -3.1,
+        "corrMin": -3.1
+      },
+      {
+        "hour": 3,
+        "eotMin": -3.12,
+        "corrMin": -3.12
+      },
+      {
+        "hour": 4,
+        "eotMin": -3.14,
+        "corrMin": -3.14
+      },
+      {
+        "hour": 5,
+        "eotMin": -3.16,
+        "corrMin": -3.16
+      },
+      {
+        "hour": 6,
+        "eotMin": -3.18,
+        "corrMin": -3.18
+      },
+      {
+        "hour": 7,
+        "eotMin": -3.2,
+        "corrMin": -3.2
+      },
+      {
+        "hour": 8,
+        "eotMin": -3.22,
+        "corrMin": -3.22
+      },
+      {
+        "hour": 9,
+        "eotMin": -3.24,
+        "corrMin": -3.24
+      },
+      {
+        "hour": 10,
+        "eotMin": -3.26,
+        "corrMin": -3.26
+      },
+      {
+        "hour": 11,
+        "eotMin": -3.28,
+        "corrMin": -3.28
+      },
+      {
+        "hour": 12,
+        "eotMin": -3.3,
+        "corrMin": -3.3
+      },
+      {
+        "hour": 13,
+        "eotMin": -3.32,
+        "corrMin": -3.32
+      },
+      {
+        "hour": 14,
+        "eotMin": -3.34,
+        "corrMin": -3.34
+      },
+      {
+        "hour": 15,
+        "eotMin": -3.36,
+        "corrMin": -3.36
+      },
+      {
+        "hour": 16,
+        "eotMin": -3.38,
+        "corrMin": -3.38
+      },
+      {
+        "hour": 17,
+        "eotMin": -3.4,
+        "corrMin": -3.4
+      },
+      {
+        "hour": 18,
+        "eotMin": -3.42,
+        "corrMin": -3.42
+      },
+      {
+        "hour": 19,
+        "eotMin": -3.44,
+        "corrMin": -3.44
+      },
+      {
+        "hour": 20,
+        "eotMin": -3.46,
+        "corrMin": -3.46
+      },
+      {
+        "hour": 21,
+        "eotMin": -3.48,
+        "corrMin": -3.48
+      },
+      {
+        "hour": 22,
+        "eotMin": -3.49,
+        "corrMin": -3.49
+      },
+      {
+        "hour": 23,
+        "eotMin": -3.51,
+        "corrMin": -3.51
+      }
+    ]
+  },
+  "solarTerm": {
+    "source": "lunar-javascript v1.8.3 JieQiTable（公开节气表，非实时观测）",
+    "current": {
+      "name": "冬至",
+      "at": "2026-12-22 04:50:14",
+      "isJie": false,
+      "lonDeg": 270
+    },
+    "next": {
+      "name": "小寒",
+      "at": "2027-01-05 22:09:58",
+      "isJie": true,
+      "lonDeg": 285,
+      "inHours": 106.17,
+      "inDays": 4.42
+    },
+    "currentJie": {
+      "name": "大雪",
+      "at": "2026-12-07 10:52:32"
+    },
+    "nextJie": {
+      "name": "小寒",
+      "at": "2027-01-05 22:09:58",
+      "inHours": 106.17
+    },
+    "currentQi": {
+      "name": "冬至",
+      "at": "2026-12-22 04:50:14"
+    },
+    "nextQi": {
+      "name": "大寒",
+      "at": "2027-01-20 15:29:50",
+      "inHours": 459.5
+    },
+    "isJieQiDay": false,
+    "jieQiToday": [],
+    "note": "「节」定月柱月界（十二节），「气」为中气；交节时刻为北京时间（UTC+08:00）"
+  },
+  "moon": {
+    "approx": true,
+    "method": "Schlyter 低精度月球黄经 + 主要摄动项；朔时刻用牛顿迭代求日月黄经差=0",
+    "lunarAgeDays": 23.13,
+    "phase": "残月",
+    "elongationDeg": 286.25,
+    "illuminationPct": 36,
+    "longitudeDeg": 206.74,
+    "latitudeDeg": -4.69,
+    "lastNewMoon": "2026-12-09 08:50:44",
+    "nextNewMoon": "2027-01-08 04:23:22",
+    "nextNewMoonInDays": 6.68,
+    "note": "近似：低精度公式，月龄 / 月相误差约 ±0.5 天级；仅作天象记录"
+  },
+  "xiu": {
+    "estimated": true,
+    "source": "二十八宿距星 J2000 赤经/赤纬（现代星表整理值）→ IAU 1976 岁差到当日 → 黄道经度",
+    "note": "非实时观测；奎宿距星历代有变更，本表取仙女座 η；入宿度按 360° 制，另附古度（周天 365.25 度）换算",
+    "sun": {
+      "xiu": "箕",
+      "full": "箕宿",
+      "duDeg": 8.86,
+      "duAncient": 8.98,
+      "text": "日躔箕宿 8.86 度"
+    },
+    "moon": {
+      "xiu": "角",
+      "full": "角宿",
+      "duDeg": 2.52,
+      "duAncient": 2.56,
+      "text": "月躔角宿 2.52 度"
+    },
+    "table": [
+      {
+        "name": "角",
+        "lonDeg": 204.218
+      },
+      {
+        "name": "亢",
+        "lonDeg": 214.871
+      },
+      {
+        "name": "氐",
+        "lonDeg": 225.46
+      },
+      {
+        "name": "房",
+        "lonDeg": 243.317
+      },
+      {
+        "name": "心",
+        "lonDeg": 250.139
+      },
+      {
+        "name": "尾",
+        "lonDeg": 256.533
+      },
+      {
+        "name": "箕",
+        "lonDeg": 271.639
+      },
+      {
+        "name": "斗",
+        "lonDeg": 280.559
+      },
+      {
+        "name": "牛",
+        "lonDeg": 304.424
+      },
+      {
+        "name": "女",
+        "lonDeg": 312.1
+      },
+      {
+        "name": "虚",
+        "lonDeg": 323.772
+      },
+      {
+        "name": "危",
+        "lonDeg": 333.729
+      },
+      {
+        "name": "室",
+        "lonDeg": 353.862
+      },
+      {
+        "name": "壁",
+        "lonDeg": 9.533
+      },
+      {
+        "name": "奎",
+        "lonDeg": 22.793
+      },
+      {
+        "name": "娄",
+        "lonDeg": 34.347
+      },
+      {
+        "name": "胃",
+        "lonDeg": 47.312
+      },
+      {
+        "name": "昴",
+        "lonDeg": 59.789
+      },
+      {
+        "name": "毕",
+        "lonDeg": 68.842
+      },
+      {
+        "name": "觜",
+        "lonDeg": 84.084
+      },
+      {
+        "name": "参",
+        "lonDeg": 85.059
+      },
+      {
+        "name": "井",
+        "lonDeg": 95.679
+      },
+      {
+        "name": "鬼",
+        "lonDeg": 126.106
+      },
+      {
+        "name": "柳",
+        "lonDeg": 130.681
+      },
+      {
+        "name": "星",
+        "lonDeg": 147.655
+      },
+      {
+        "name": "张",
+        "lonDeg": 156.067
+      },
+      {
+        "name": "翼",
+        "lonDeg": 174.065
+      },
+      {
+        "name": "轸",
+        "lonDeg": 191.102
+      }
+    ]
+  },
+  "planets": {
+    "approx": true,
+    "method": "Schlyter 经典轨道根数（J2000 线性推进）+ 木星/土星主要摄动项；地心黄经精度 1–2° 级",
+    "note": "纯文化注记，不进入推演、不影响分数、不做吉凶 / 涨跌类断言",
+    "items": [
+      {
+        "key": "mercury",
+        "name": "水星",
+        "longitudeDeg": 280.98,
+        "latitudeDeg": -1.76,
+        "dailyMotionDeg": 1.605,
+        "motion": "顺行",
+        "elongationDeg": 0.5,
+        "event": "接近合（与太阳同黄经方向）",
+        "approx": true
+      },
+      {
+        "key": "venus",
+        "name": "金星",
+        "longitudeDeg": 234.16,
+        "latitudeDeg": 3.39,
+        "dailyMotionDeg": 1.001,
+        "motion": "顺行",
+        "elongationDeg": 46.3,
+        "event": null,
+        "approx": true
+      },
+      {
+        "key": "mars",
+        "name": "火星",
+        "longitudeDeg": 159.94,
+        "latitudeDeg": 3.3,
+        "dailyMotionDeg": 0.112,
+        "motion": "顺行",
+        "elongationDeg": 120.6,
+        "event": null,
+        "approx": true
+      },
+      {
+        "key": "jupiter",
+        "name": "木星",
+        "longitudeDeg": 146.39,
+        "latitudeDeg": 0.93,
+        "dailyMotionDeg": -0.061,
+        "motion": "逆行",
+        "elongationDeg": 134.1,
+        "event": null,
+        "approx": true
+      },
+      {
+        "key": "saturn",
+        "name": "土星",
+        "longitudeDeg": 8.36,
+        "latitudeDeg": -2.45,
+        "dailyMotionDeg": 0.038,
+        "motion": "留（近留，原地转向前后）",
+        "elongationDeg": 87.9,
+        "event": null,
+        "approx": true
+      }
+    ]
+  },
+  "almanac": {
+    "source": "lunar-javascript v1.8.3（EightChar.setSect(1)，与引擎一致：晚子时算次日）",
+    "lunar": {
+      "text": "二〇二六年冬月廿四",
+      "year": 2026,
+      "month": 11,
+      "day": 24,
+      "isLeapMonth": false
+    },
+    "ganZhi": {
+      "year": "丙午",
+      "month": "庚子",
+      "day": "庚辰",
+      "time": "壬午",
+      "timeNote": "时柱取午时（11:00–12:59，取 12:00 排盘）"
+    },
+    "naYin": {
+      "year": "天河水",
+      "month": "壁上土",
+      "day": "白蜡金",
+      "time": "杨柳木"
+    },
+    "shengXiao": "马",
+    "shengXiaoBasis": "按农历年（lunar-javascript getYearShengXiao）",
+    "hou": {
+      "hou": "冬至 三候",
+      "wuHou": "水泉动"
+    },
+    "zhiXing": "定",
+    "dutyXiu": {
+      "xiu": "鬼",
+      "luck": "凶",
+      "gong": "南",
+      "shou": "朱雀"
+    },
+    "dayTianShen": {
+      "name": "天牢",
+      "type": "黑道"
+    },
+    "note": "干支、纳音、七十二候、建除十二神、值日宿与天神均取自历法库的传统文化注记（含库自带「吉凶 / 黄黑道」标注，仅为历注原文），不进入推演、不影响分数、不作吉凶断言"
+  },
+  "shiChen": {
+    "rule": "与引擎一致：八字节气 setSect(1)（晚子时 23:00 起按次日日柱），时柱按五鼠遁由日干推得",
+    "items": [
+      {
+        "name": "早子",
+        "range": "00:00–00:59",
+        "startHour": 0,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "丙子",
+        "lateZi": false
+      },
+      {
+        "name": "丑",
+        "range": "01:00–02:59",
+        "startHour": 1,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "丁丑",
+        "lateZi": false
+      },
+      {
+        "name": "寅",
+        "range": "03:00–04:59",
+        "startHour": 3,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "戊寅",
+        "lateZi": false
+      },
+      {
+        "name": "卯",
+        "range": "05:00–06:59",
+        "startHour": 5,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "己卯",
+        "lateZi": false
+      },
+      {
+        "name": "辰",
+        "range": "07:00–08:59",
+        "startHour": 7,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "庚辰",
+        "lateZi": false
+      },
+      {
+        "name": "巳",
+        "range": "09:00–10:59",
+        "startHour": 9,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "辛巳",
+        "lateZi": false
+      },
+      {
+        "name": "午",
+        "range": "11:00–12:59",
+        "startHour": 11,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "壬午",
+        "lateZi": false
+      },
+      {
+        "name": "未",
+        "range": "13:00–14:59",
+        "startHour": 13,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "癸未",
+        "lateZi": false
+      },
+      {
+        "name": "申",
+        "range": "15:00–16:59",
+        "startHour": 15,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "甲申",
+        "lateZi": false
+      },
+      {
+        "name": "酉",
+        "range": "17:00–18:59",
+        "startHour": 17,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "乙酉",
+        "lateZi": false
+      },
+      {
+        "name": "戌",
+        "range": "19:00–20:59",
+        "startHour": 19,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "丙戌",
+        "lateZi": false
+      },
+      {
+        "name": "亥",
+        "range": "21:00–22:59",
+        "startHour": 21,
+        "dayGanZhi": "庚辰",
+        "ganZhi": "丁亥",
+        "lateZi": false
+      },
+      {
+        "name": "晚子",
+        "range": "23:00–23:59",
+        "startHour": 23,
+        "dayGanZhi": "辛巳",
+        "ganZhi": "戊子",
+        "lateZi": true
+      }
+    ]
+  },
+  "align": {
+    "engineStatus": "引擎现状：assets/js/engine.js buildBazi 直接把用户输入的钟表时刻传给 Solar.fromYmdHms（按北京时间处理），未做真太阳时 / 经度校正；setSect(1) 晚子时算次日",
+    "note": "真太阳时校正 = (观测经度 − 120°)×4 分钟 + 均时差；若要在产品里引入，属于改排盘口径，须主理人决策（见 docs/OBSERVER.md）",
+    "longitudeDeg": 120,
+    "longitudeTermMin": 0,
+    "hourBoundaries": [
+      {
+        "shiChen": "晚子",
+        "tstBoundary": "23:00",
+        "beijingBoundary": "23:03",
+        "shiftMin": 3.51
+      },
+      {
+        "shiChen": "丑",
+        "tstBoundary": "01:00",
+        "beijingBoundary": "01:03",
+        "shiftMin": 3.08
+      },
+      {
+        "shiChen": "寅",
+        "tstBoundary": "03:00",
+        "beijingBoundary": "03:03",
+        "shiftMin": 3.12
+      },
+      {
+        "shiChen": "卯",
+        "tstBoundary": "05:00",
+        "beijingBoundary": "05:03",
+        "shiftMin": 3.16
+      },
+      {
+        "shiChen": "辰",
+        "tstBoundary": "07:00",
+        "beijingBoundary": "07:03",
+        "shiftMin": 3.2
+      },
+      {
+        "shiChen": "巳",
+        "tstBoundary": "09:00",
+        "beijingBoundary": "09:03",
+        "shiftMin": 3.24
+      },
+      {
+        "shiChen": "午",
+        "tstBoundary": "11:00",
+        "beijingBoundary": "11:03",
+        "shiftMin": 3.28
+      },
+      {
+        "shiChen": "未",
+        "tstBoundary": "13:00",
+        "beijingBoundary": "13:03",
+        "shiftMin": 3.32
+      },
+      {
+        "shiChen": "申",
+        "tstBoundary": "15:00",
+        "beijingBoundary": "15:03",
+        "shiftMin": 3.36
+      },
+      {
+        "shiChen": "酉",
+        "tstBoundary": "17:00",
+        "beijingBoundary": "17:03",
+        "shiftMin": 3.4
+      },
+      {
+        "shiChen": "戌",
+        "tstBoundary": "19:00",
+        "beijingBoundary": "19:03",
+        "shiftMin": 3.44
+      },
+      {
+        "shiChen": "亥",
+        "tstBoundary": "21:00",
+        "beijingBoundary": "21:03",
+        "shiftMin": 3.48
+      }
+    ],
+    "peakShift": {
+      "shiChen": "晚子",
+      "tstBoundary": "23:00",
+      "beijingBoundary": "23:03",
+      "shiftMin": 3.51
+    },
+    "hint": "出生钟点在时辰交界（奇数整点）前后约 3.5 分钟内者，真太阳时与钟表时可能分属不同时辰；本站现行口径按钟表时排盘"
+  },
+  "drift": {
+    "available": false,
+    "comparedWith": "2026-12-31",
+    "reason": "未找到上一日观测文件（先跑一次 --write 落盘后才有对比基线）"
+  },
+  "notes": [
+    "本记录为天文计算 + 公开节气表的整理，不是望远镜实时观测，也不构成任何预测",
+    "全部内容仅作传统文化与天象记录：不进入推演引擎、不影响命盘分数、不做吉凶 / 涨跌类断言"
+  ]
+}
